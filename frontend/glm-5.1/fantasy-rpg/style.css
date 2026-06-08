@@ -1,0 +1,978 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=MedievalSharp&display=swap');
+
+:root {
+    --gold: #c9a84c;
+    --gold-light: #e8d48b;
+    --gold-dark: #8b6914;
+    --leather: #8b4513;
+    --parchment: #e8dcc8;
+    --magic: #4a9eff;
+    --blood: #c41e3a;
+    --void: #0d0b08;
+    --void-light: #1a1610;
+    --void-mid: #141210;
+    --ember: #ff6b2b;
+    --text: #d4c5a9;
+    --dim: #7a6f5d;
+}
+
+* {
+    cursor: none !important;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+::selection {
+    background: var(--gold);
+    color: var(--void);
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--void);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gold-dark);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gold);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Crimson Text', serif;
+    overflow-x: hidden;
+}
+
+/* ==================== FOG OVERLAY ==================== */
+#fog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.fog-layer {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    opacity: 0.04;
+}
+
+.fog-1 {
+    background: radial-gradient(ellipse at 30% 50%, rgba(201, 168, 76, 0.15) 0%, transparent 60%);
+    animation: fog-drift-1 25s ease-in-out infinite;
+}
+
+.fog-2 {
+    background: radial-gradient(ellipse at 70% 40%, rgba(74, 158, 255, 0.08) 0%, transparent 50%);
+    animation: fog-drift-2 30s ease-in-out infinite;
+}
+
+.fog-3 {
+    background: radial-gradient(ellipse at 50% 60%, rgba(201, 168, 76, 0.1) 0%, transparent 55%);
+    animation: fog-drift-3 20s ease-in-out infinite;
+}
+
+@keyframes fog-drift-1 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    33% { transform: translate(3%, 2%) rotate(1deg); }
+    66% { transform: translate(-2%, -1%) rotate(-1deg); }
+}
+
+@keyframes fog-drift-2 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-4%, 3%); }
+}
+
+@keyframes fog-drift-3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(2%, -2%) scale(1.05); }
+}
+
+/* ==================== AMBIENT LIGHT ==================== */
+#ambient-light {
+    position: fixed;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9989;
+    background: radial-gradient(circle, rgba(201, 168, 76, 0.03) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    transition: left 0.3s ease-out, top 0.3s ease-out;
+}
+
+/* ==================== CUSTOM CURSOR ==================== */
+#custom-cursor {
+    position: fixed;
+    z-index: 99999;
+    pointer-events: none;
+}
+
+.cursor-rune {
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    box-shadow: 0 0 10px var(--gold), 0 0 20px rgba(201, 168, 76, 0.3);
+    transition: transform 0.15s ease;
+}
+
+.cursor-glow {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(201, 168, 76, 0.2);
+    border-radius: 50%;
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    transition: all 0.25s ease-out;
+}
+
+body:has(a:hover) .cursor-rune,
+body:has(button:hover) .cursor-rune {
+    transform: scale(1.5);
+    box-shadow: 0 0 15px var(--gold), 0 0 30px rgba(201, 168, 76, 0.4);
+}
+
+body:has(a:hover) .cursor-glow,
+body:has(button:hover) .cursor-glow {
+    transform: scale(1.3);
+    border-color: rgba(201, 168, 76, 0.4);
+}
+
+/* ==================== LOADING SCREEN ==================== */
+.loader-shield {
+    animation: shield-pulse 2s ease-in-out infinite;
+}
+
+@keyframes shield-pulse {
+    0%, 100% { filter: drop-shadow(0 0 5px rgba(201, 168, 76, 0.3)); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 15px rgba(201, 168, 76, 0.6)); transform: scale(1.05); }
+}
+
+.loader-rune {
+    color: var(--gold);
+    font-size: 12px;
+    opacity: 0.3;
+    animation: rune-glow 1.4s infinite ease-in-out both;
+}
+
+.loader-rune:nth-child(1) { animation-delay: -0.32s; }
+.loader-rune:nth-child(2) { animation-delay: -0.16s; }
+.loader-rune:nth-child(3) { animation-delay: 0s; }
+.loader-rune:nth-child(4) { animation-delay: 0.16s; }
+.loader-rune:nth-child(5) { animation-delay: 0.32s; }
+
+@keyframes rune-glow {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1.2); text-shadow: 0 0 10px var(--gold); }
+}
+
+/* ==================== NAVIGATION ==================== */
+.nav-bar {
+    padding: 0 16px 12px;
+    transform: translateY(100%);
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-bar.visible {
+    transform: translateY(0);
+}
+
+.nav-bar-inner {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: rgba(13, 11, 8, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(201, 168, 76, 0.08);
+    border-radius: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+    box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.4);
+}
+
+.nav-ability {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--dim);
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 8px;
+}
+
+.ability-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(201, 168, 76, 0.1);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    background: rgba(201, 168, 76, 0.02);
+}
+
+.nav-ability.active .ability-icon,
+.nav-ability:hover .ability-icon {
+    border-color: rgba(201, 168, 76, 0.4);
+    background: rgba(201, 168, 76, 0.08);
+    box-shadow: 0 0 15px rgba(201, 168, 76, 0.1);
+}
+
+.nav-ability.active,
+.nav-ability:hover {
+    color: var(--gold);
+}
+
+.ability-key {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    opacity: 0.4;
+    letter-spacing: 0.1em;
+}
+
+/* ==================== SCROLL PROGRESS ==================== */
+#scroll-rune-bar {
+    width: 100%;
+    background: rgba(201, 168, 76, 0.05);
+}
+
+#scroll-rune-fill {
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px rgba(201, 168, 76, 0.3);
+}
+
+/* ==================== HERO ==================== */
+.hero-landscape {
+    background:
+        radial-gradient(ellipse at 50% 100%, rgba(201, 168, 76, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 20% 80%, rgba(139, 69, 19, 0.08) 0%, transparent 40%),
+        radial-gradient(ellipse at 80% 80%, rgba(139, 69, 19, 0.06) 0%, transparent 40%);
+}
+
+.hero-vignette {
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(13, 11, 8, 0.7) 100%);
+}
+
+.hero-emblem {
+    animation: emblem-float 4s ease-in-out infinite;
+}
+
+@keyframes emblem-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.rune-text {
+    position: relative;
+    display: inline-block;
+}
+
+.rune-text::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    animation: rune-shimmer 3s ease-in-out infinite;
+}
+
+@keyframes rune-shimmer {
+    0%, 100% { opacity: 0; transform: scaleX(0.5); }
+    50% { opacity: 0.5; transform: scaleX(1); }
+}
+
+/* ==================== RUNE DIVIDER ==================== */
+.rune-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.3), transparent);
+}
+
+/* ==================== REALM BUTTONS ==================== */
+.realm-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, rgba(201, 168, 76, 0.1), rgba(139, 69, 19, 0.1));
+    border: 1px solid rgba(201, 168, 76, 0.25);
+    color: var(--gold);
+    text-decoration: none;
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+.realm-btn-ghost {
+    background: transparent;
+    border-color: rgba(201, 168, 76, 0.1);
+    color: var(--dim);
+}
+
+.realm-btn-large {
+    padding: 18px 52px;
+}
+
+.realm-btn:hover {
+    background: linear-gradient(135deg, rgba(201, 168, 76, 0.15), rgba(139, 69, 19, 0.15));
+    border-color: var(--gold);
+    box-shadow: 0 0 25px rgba(201, 168, 76, 0.15), inset 0 0 25px rgba(201, 168, 76, 0.03);
+    transform: translateY(-2px);
+    color: var(--gold-light);
+}
+
+.realm-btn-ghost:hover {
+    color: var(--gold);
+}
+
+.realm-btn-ornament {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0;
+    transition: all 0.4s ease;
+}
+
+.realm-btn-ornament.left {
+    left: 8px;
+    transform: translateY(-50%) scaleX(0);
+}
+
+.realm-btn-ornament.right {
+    right: 8px;
+    transform: translateY(-50%) scaleX(0);
+}
+
+.realm-btn:hover .realm-btn-ornament {
+    opacity: 0.6;
+}
+
+.realm-btn:hover .realm-btn-ornament.left {
+    transform: translateY(-50%) scaleX(1);
+}
+
+.realm-btn:hover .realm-btn-ornament.right {
+    transform: translateY(-50%) scaleX(1);
+}
+
+.realm-btn-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==================== CHARACTER PORTRAIT ==================== */
+.character-portrait {
+    background: rgba(20, 18, 16, 0.8);
+    border: 1px solid rgba(201, 168, 76, 0.1);
+    position: relative;
+}
+
+.ornate-frame {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.frame-corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: rgba(201, 168, 76, 0.2);
+    border-style: solid;
+}
+
+.frame-corner.top-left {
+    top: 8px;
+    left: 8px;
+    border-width: 1px 0 0 1px;
+}
+
+.frame-corner.top-right {
+    top: 8px;
+    right: 8px;
+    border-width: 1px 1px 0 0;
+}
+
+.frame-corner.bottom-left {
+    bottom: 8px;
+    left: 8px;
+    border-width: 0 0 1px 1px;
+}
+
+.frame-corner.bottom-right {
+    bottom: 8px;
+    right: 8px;
+    border-width: 0 1px 1px 0;
+}
+
+.portrait-avatar {
+    border: 1px solid rgba(201, 168, 76, 0.15);
+    background: rgba(201, 168, 76, 0.03);
+    position: relative;
+}
+
+.portrait-avatar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(201, 168, 76, 0.05) 50%, transparent 100%);
+    animation: portrait-scan 3s ease-in-out infinite;
+}
+
+@keyframes portrait-scan {
+    0%, 100% { transform: translateY(-100%); }
+    50% { transform: translateY(100%); }
+}
+
+.realm-badge {
+    padding: 3px 10px;
+    font-size: 10px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.1em;
+    border-radius: 2px;
+}
+
+.realm-badge-gold {
+    background: rgba(201, 168, 76, 0.1);
+    color: var(--gold);
+    border: 1px solid rgba(201, 168, 76, 0.2);
+}
+
+.realm-badge-magic {
+    background: rgba(74, 158, 255, 0.1);
+    color: var(--magic);
+    border: 1px solid rgba(74, 158, 255, 0.2);
+}
+
+.realm-badge-blood {
+    background: rgba(196, 30, 58, 0.1);
+    color: var(--blood);
+    border: 1px solid rgba(196, 30, 58, 0.2);
+}
+
+/* ==================== PARCHMENT SCROLL ==================== */
+.parchment-scroll {
+    background: rgba(20, 18, 16, 0.6);
+    border: 1px solid rgba(201, 168, 76, 0.08);
+    position: relative;
+}
+
+.parchment-scroll::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.01;
+    pointer-events: none;
+}
+
+/* ==================== ATTRIBUTE BARS ==================== */
+.attribute-bar-bg {
+    height: 6px;
+    background: rgba(201, 168, 76, 0.06);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+}
+
+.attribute-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 3px;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+.attribute-bar.str { background: linear-gradient(90deg, var(--gold-dark), var(--gold)); }
+.attribute-bar.int { background: linear-gradient(90deg, rgba(74, 158, 255, 0.5), var(--magic)); }
+.attribute-bar.dex { background: linear-gradient(90deg, rgba(255, 107, 43, 0.5), var(--ember)); }
+.attribute-bar.wis { background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); }
+.attribute-bar.cha { background: linear-gradient(90deg, rgba(196, 30, 58, 0.5), var(--blood)); }
+.attribute-bar.con { background: linear-gradient(90deg, rgba(139, 69, 19, 0.5), var(--leather)); }
+
+.attribute-bar::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 3px;
+    height: 100%;
+    background: white;
+    border-radius: 3px;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+}
+
+.attribute-icon {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+}
+
+.attribute-icon.str { background: rgba(201, 168, 76, 0.15); color: var(--gold); }
+.attribute-icon.int { background: rgba(74, 158, 255, 0.15); color: var(--magic); }
+.attribute-icon.dex { background: rgba(255, 107, 43, 0.15); color: var(--ember); }
+.attribute-icon.wis { background: rgba(201, 168, 76, 0.15); color: var(--gold-light); }
+.attribute-icon.cha { background: rgba(196, 30, 58, 0.15); color: var(--blood); }
+.attribute-icon.con { background: rgba(139, 69, 19, 0.15); color: var(--leather); }
+
+/* ==================== QUEST CARDS ==================== */
+.quest-card {
+    transition: all 0.5s ease;
+}
+
+.quest-card-inner {
+    background: rgba(20, 18, 16, 0.6);
+    border: 1px solid rgba(201, 168, 76, 0.06);
+    padding: 24px;
+    transition: all 0.5s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.quest-card-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201, 168, 76, 0.02), transparent);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.quest-card:hover .quest-card-inner {
+    border-color: rgba(201, 168, 76, 0.2);
+    transform: translateX(8px);
+    box-shadow: -4px 0 20px rgba(201, 168, 76, 0.05);
+}
+
+.quest-card:hover .quest-card-inner::before {
+    opacity: 1;
+}
+
+.quest-rank {
+    min-width: 100px;
+    text-align: center;
+    padding: 12px;
+    border-radius: 4px;
+}
+
+.quest-rank-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+}
+
+.rank-legendary { background: rgba(201, 168, 76, 0.08); border: 1px solid rgba(201, 168, 76, 0.15); }
+.rank-legendary .quest-rank-label { color: var(--gold); }
+.rank-epic { background: rgba(74, 158, 255, 0.08); border: 1px solid rgba(74, 158, 255, 0.15); }
+.rank-epic .quest-rank-label { color: var(--magic); }
+.rank-rare { background: rgba(255, 107, 43, 0.08); border: 1px solid rgba(255, 107, 43, 0.15); }
+.rank-rare .quest-rank-label { color: var(--ember); }
+
+.star-filled { color: var(--gold); font-size: 10px; }
+.star-empty { color: rgba(201, 168, 76, 0.2); font-size: 10px; }
+
+.quest-status {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    padding: 3px 10px;
+    letter-spacing: 0.1em;
+}
+
+.status-complete {
+    background: rgba(201, 168, 76, 0.1);
+    color: var(--gold);
+    border: 1px solid rgba(201, 168, 76, 0.2);
+}
+
+.status-active {
+    background: rgba(74, 158, 255, 0.1);
+    color: var(--magic);
+    border: 1px solid rgba(74, 158, 255, 0.2);
+}
+
+.quest-loot {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    padding: 3px 8px;
+    background: rgba(201, 168, 76, 0.06);
+    border: 1px solid rgba(201, 168, 76, 0.1);
+    color: var(--text);
+    letter-spacing: 0.05em;
+}
+
+.quest-loot-loot {
+    font-family: 'MedievalSharp', cursive;
+    font-size: 11px;
+    color: var(--gold);
+}
+
+/* ==================== SKILL TREE ==================== */
+.skill-tree-branch {
+    position: relative;
+}
+
+.skill-node-master {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.skill-node-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(201, 168, 76, 0.2);
+    background: rgba(201, 168, 76, 0.05);
+    color: var(--gold);
+    border-radius: 8px;
+    transition: all 0.4s ease;
+}
+
+.skill-node-icon.icon-magic {
+    border-color: rgba(74, 158, 255, 0.2);
+    background: rgba(74, 158, 255, 0.05);
+    color: var(--magic);
+}
+
+.skill-node-icon.icon-ember {
+    border-color: rgba(255, 107, 43, 0.2);
+    background: rgba(255, 107, 43, 0.05);
+    color: var(--ember);
+}
+
+.skill-node-icon.icon-blood {
+    border-color: rgba(196, 30, 58, 0.2);
+    background: rgba(196, 30, 58, 0.05);
+    color: var(--blood);
+}
+
+.skill-tree-branch:hover .skill-node-icon {
+    box-shadow: 0 0 20px rgba(201, 168, 76, 0.15);
+    transform: scale(1.05);
+}
+
+.skill-node-connector {
+    width: 1px;
+    height: 16px;
+    background: linear-gradient(180deg, rgba(201, 168, 76, 0.15), transparent);
+    margin-left: 23px;
+}
+
+.skill-leaf {
+    font-family: 'Crimson Text', serif;
+    font-size: 14px;
+    color: rgba(212, 197, 169, 0.5);
+    padding: 4px 0;
+    transition: all 0.3s ease;
+    position: relative;
+    padding-left: 12px;
+}
+
+.skill-leaf::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(201, 168, 76, 0.2);
+    transform: translateY(-50%);
+    transition: all 0.3s ease;
+}
+
+.skill-tree-branch:hover .skill-leaf {
+    color: rgba(212, 197, 169, 0.9);
+}
+
+.skill-tree-branch:hover .skill-leaf::before {
+    background: var(--gold);
+    box-shadow: 0 0 6px var(--gold);
+}
+
+/* ==================== JOURNEY PATH ==================== */
+.journey-path {
+    position: relative;
+    padding-left: 40px;
+}
+
+.journey-stop {
+    display: flex;
+    gap: 24px;
+    position: relative;
+    padding-bottom: 48px;
+}
+
+.journey-stop:last-child {
+    padding-bottom: 0;
+}
+
+.journey-marker {
+    position: absolute;
+    left: -40px;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.journey-dot {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: var(--void);
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s ease;
+}
+
+.journey-dot-final {
+    background: var(--gold);
+    box-shadow: 0 0 10px rgba(201, 168, 76, 0.3);
+}
+
+.journey-line {
+    width: 2px;
+    flex: 1;
+    background: linear-gradient(180deg, var(--gold), rgba(201, 168, 76, 0.1));
+    margin-top: 8px;
+}
+
+.journey-content {
+    flex: 1;
+    padding: 20px 24px;
+    background: rgba(20, 18, 16, 0.5);
+    border: 1px solid rgba(201, 168, 76, 0.06);
+    border-radius: 4px;
+    transition: all 0.4s ease;
+}
+
+.journey-content:hover {
+    border-color: rgba(201, 168, 76, 0.15);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ==================== INN / CONTACT ==================== */
+.inn-scroll {
+    background: rgba(20, 18, 16, 0.6);
+    border: 1px solid rgba(201, 168, 76, 0.08);
+    position: relative;
+}
+
+.realm-input {
+    background: rgba(13, 11, 8, 0.8);
+    border: 1px solid rgba(201, 168, 76, 0.08);
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Crimson Text', serif;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    outline: none;
+    border-radius: 2px;
+}
+
+.realm-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 15px rgba(201, 168, 76, 0.08), inset 0 0 15px rgba(201, 168, 76, 0.02);
+}
+
+.realm-input::placeholder {
+    color: var(--dim);
+    font-style: italic;
+}
+
+select.realm-input {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a6f5d' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+}
+
+select.realm-input option {
+    background: var(--void);
+    color: var(--text);
+}
+
+/* ==================== SECTION ANIMATIONS ==================== */
+.section-header {
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section-header.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.hero-reveal {
+    opacity: 0;
+}
+
+.hero-reveal.animate-in {
+    animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes hero-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stat-block {
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stat-block.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.stat-value {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stat-value.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.attribute-row {
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s ease;
+}
+
+.attribute-row.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.quest-card {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.quest-card.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.quest-card:nth-child(2) { transition-delay: 0.1s; }
+.quest-card:nth-child(3) { transition-delay: 0.2s; }
+.quest-card:nth-child(4) { transition-delay: 0.3s; }
+.quest-card:nth-child(5) { transition-delay: 0.4s; }
+
+.skill-tree-branch {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.skill-tree-branch.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.skill-tree-branch:nth-child(2) { transition-delay: 0.1s; }
+.skill-tree-branch:nth-child(3) { transition-delay: 0.2s; }
+.skill-tree-branch:nth-child(4) { transition-delay: 0.3s; }
+
+.journey-stop {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.journey-stop.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.journey-stop:nth-child(2) { transition-delay: 0.15s; }
+.journey-stop:nth-child(3) { transition-delay: 0.3s; }
+.journey-stop:nth-child(4) { transition-delay: 0.45s; }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 768px) {
+    .nav-bar-inner {
+        max-width: 100%;
+        border-radius: 0;
+        padding: 8px 12px;
+        gap: 4px;
+    }
+
+    .ability-key {
+        display: none;
+    }
+
+    .ability-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .quest-rank {
+        min-width: 80px;
+    }
+
+    #ambient-light {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .rune-text {
+        font-size: 2.5rem !important;
+    }
+}

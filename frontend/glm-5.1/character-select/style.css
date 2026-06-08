@@ -1,0 +1,178 @@
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideRight {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideLeft {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212, 168, 83, 0); border-color: rgba(212, 168, 83, 0.2); }
+    50% { box-shadow: 0 0 20px 0 rgba(212, 168, 83, 0.1); border-color: rgba(212, 168, 83, 0.4); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+@keyframes glitch1 {
+    0%, 90%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+    92% { clip-path: inset(20% 0 40% 0); transform: translate(-2px, 1px); }
+    94% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -1px); }
+    96% { clip-path: inset(40% 0 30% 0); transform: translate(-1px, 2px); }
+    98% { clip-path: inset(10% 0 70% 0); transform: translate(1px, -2px); }
+}
+
+@keyframes countIn {
+    from { opacity: 0; transform: scale(0.5); filter: blur(4px); }
+    to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes lineExpand {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes skillSparkBurst {
+    0% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; }
+    100% { opacity: 0; transform: scale(2.5); }
+}
+
+@keyframes charIndicator {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+#grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 128px 128px;
+}
+
+.character-slot.active > div:first-child {
+    border-color: rgba(212, 168, 83, 0.5) !important;
+    box-shadow: 0 0 30px -5px rgba(212, 168, 83, 0.15), inset 0 0 30px -10px rgba(212, 168, 83, 0.05);
+}
+
+.character-slot.active > div:first-child .char-icon {
+    opacity: 1;
+}
+
+.char-select-indicator {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border: 1px solid rgba(212, 168, 83, 0);
+    border-radius: 0;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.character-slot.active .char-select-indicator {
+    opacity: 1;
+    border-color: rgba(212, 168, 83, 0.6);
+    background: rgba(212, 168, 83, 0.3);
+    animation: charIndicator 1.5s ease-in-out infinite;
+}
+
+.character-slot.active > div:first-child > div:first-child {
+    opacity: 1;
+}
+
+.skill-hex-inner:hover .skill-spark {
+    animation: skillSparkBurst 0.6s ease-out forwards;
+}
+
+.skill-spark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 168, 83, 0.15) 0%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+::-webkit-scrollbar {
+    width: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #2a2a2a;
+    border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3a3a3a;
+}
+
+.history-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.02) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.history-card:hover::before {
+    opacity: 1;
+}
+
+#profile .visible #profile-left {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+#profile .visible #profile-right {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+input:focus, textarea:focus, select:focus {
+    box-shadow: 0 0 0 1px rgba(212, 168, 83, 0.1);
+}
+
+.nav-link.active {
+    color: #d4a853;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

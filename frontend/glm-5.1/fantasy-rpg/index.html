@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elder Dev // Chronicles of the Code</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=MedievalSharp&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        realm: {
+                            gold: '#c9a84c',
+                            'gold-light': '#e8d48b',
+                            'gold-dark': '#8b6914',
+                            leather: '#8b4513',
+                            parchment: '#e8dcc8',
+                            magic: '#4a9eff',
+                            blood: '#c41e3a',
+                            void: '#0d0b08',
+                            'void-light': '#1a1610',
+                            'void-mid': '#141210',
+                            ember: '#ff6b2b',
+                            text: '#d4c5a9',
+                            dim: '#7a6f5d',
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        crimson: ['Crimson Text', 'serif'],
+                        medieval: ['MedievalSharp', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-realm-void text-realm-text font-crimson overflow-x-hidden">
+
+    <!-- Fog Overlay -->
+    <div id="fog-overlay">
+        <div class="fog-layer fog-1"></div>
+        <div class="fog-layer fog-2"></div>
+        <div class="fog-layer fog-3"></div>
+    </div>
+
+    <!-- Ambient Light -->
+    <div id="ambient-light"></div>
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor">
+        <div class="cursor-rune"></div>
+        <div class="cursor-glow"></div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loader" class="fixed inset-0 z-[9999] bg-realm-void flex flex-col items-center justify-center">
+        <canvas id="loader-embers" class="absolute inset-0"></canvas>
+        <div class="relative z-10 text-center">
+            <div class="loader-emblem mb-6">
+                <svg width="80" height="80" viewBox="0 0 100 100" class="loader-shield">
+                    <path d="M50 5 L90 25 L90 55 Q90 80 50 95 Q10 80 10 55 L10 25 Z" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity="0.6"/>
+                    <path d="M50 15 L78 30 L78 52 Q78 72 50 84 Q22 72 22 52 L22 30 Z" fill="none" stroke="#c9a84c" stroke-width="0.5" opacity="0.3"/>
+                    <text x="50" y="58" text-anchor="middle" font-family="Cinzel" font-size="24" fill="#c9a84c" font-weight="700">ED</text>
+                </svg>
+            </div>
+            <h2 class="font-cinzel text-realm-gold text-2xl tracking-[0.3em] mb-4">ENTERING THE REALM</h2>
+            <div class="w-48 h-[1px] mx-auto bg-gradient-to-r from-transparent via-realm-gold/50 to-transparent mb-4"></div>
+            <p id="load-text" class="text-realm-dim text-sm font-medieval tracking-wider">Summoning the ancient scrolls...</p>
+            <div class="mt-6 flex justify-center gap-1">
+                <span class="loader-rune">&#9733;</span>
+                <span class="loader-rune">&#9733;</span>
+                <span class="loader-rune">&#9733;</span>
+                <span class="loader-rune">&#9733;</span>
+                <span class="loader-rune">&#9733;</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation (Bottom Ability Bar) -->
+    <nav id="main-nav" class="fixed bottom-0 left-0 right-0 z-50">
+        <div class="nav-bar">
+            <div class="nav-bar-inner">
+                <a href="#hero" class="nav-ability active" data-section="hero" data-tooltip="Home">
+                    <span class="ability-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </span>
+                    <span class="ability-key">I</span>
+                </a>
+                <a href="#character" class="nav-ability" data-section="character" data-tooltip="Character">
+                    <span class="ability-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
+                    <span class="ability-key">C</span>
+                </a>
+                <a href="#quests" class="nav-ability" data-section="quests" data-tooltip="Quests">
+                    <span class="ability-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                    </span>
+                    <span class="ability-key">Q</span>
+                </a>
+                <a href="#skills" class="nav-ability" data-section="skills" data-tooltip="Skills">
+                    <span class="ability-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </span>
+                    <span class="ability-key">K</span>
+                </a>
+                <a href="#journey" class="nav-ability" data-section="journey" data-tooltip="Journey">
+                    <span class="ability-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <span class="ability-key">J</span>
+                </a>
+                <a href="#inn" class="nav-ability" data-section="inn" data-tooltip="Inn">
+                    <span class="ability-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+                    </span>
+                    <span class="ability-key">T</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Scroll Progress (Rune Bar) -->
+    <div id="scroll-rune-bar" class="fixed top-0 left-0 h-[2px] z-[100]">
+        <div id="scroll-rune-fill" class="h-full bg-gradient-to-r from-realm-gold-dark via-realm-gold to-realm-gold-light"></div>
+    </div>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="hero" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <canvas id="hero-embers" class="absolute inset-0"></canvas>
+        <div class="hero-landscape absolute inset-0"></div>
+        <div class="hero-vignette absolute inset-0"></div>
+
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+            <div class="mb-6 hero-reveal opacity-0">
+                <svg width="60" height="60" viewBox="0 0 100 100" class="mx-auto mb-4 hero-emblem">
+                    <path d="M50 5 L90 25 L90 55 Q90 80 50 95 Q10 80 10 55 L10 25 Z" fill="none" stroke="#c9a84c" stroke-width="1" opacity="0.5"/>
+                    <path d="M50 15 L78 30 L78 52 Q78 72 50 84 Q22 72 22 52 L22 30 Z" fill="none" stroke="#c9a84c" stroke-width="0.5" opacity="0.3"/>
+                    <text x="50" y="58" text-anchor="middle" font-family="Cinzel" font-size="24" fill="#c9a84c" font-weight="700">ED</text>
+                </svg>
+            </div>
+
+            <div class="hero-reveal opacity-0">
+                <div class="flex items-center justify-center gap-4 mb-4">
+                    <div class="rune-divider w-16"></div>
+                    <span class="text-realm-gold text-xs font-cinzel tracking-[0.5em]">CHRONICLES OF THE CODE</span>
+                    <div class="rune-divider w-16"></div>
+                </div>
+            </div>
+
+            <h1 class="hero-reveal opacity-0 font-cinzel text-6xl md:text-8xl lg:text-9xl font-bold text-realm-parchment mb-3 tracking-wider">
+                <span class="rune-text">ELDER</span>
+            </h1>
+            <h2 class="hero-reveal opacity-0 font-cinzel text-3xl md:text-5xl font-light text-realm-gold/70 mb-8 tracking-[0.2em]">
+                <span class="rune-text">DEVELOPER</span>
+            </h2>
+
+            <div class="hero-reveal opacity-0 mb-10">
+                <p class="text-realm-dim font-crimson text-lg italic max-w-lg mx-auto">"A wanderer of the digital realm, forging experiences from the raw elements of code."</p>
+            </div>
+
+            <div class="hero-reveal opacity-0 flex items-center justify-center gap-5">
+                <a href="#quests" class="realm-btn">
+                    <span class="realm-btn-content font-cinzel text-sm tracking-widest">VIEW QUESTS</span>
+                    <span class="realm-btn-ornament left"></span>
+                    <span class="realm-btn-ornament right"></span>
+                </a>
+                <a href="#inn" class="realm-btn realm-btn-ghost">
+                    <span class="realm-btn-content font-cinzel text-sm tracking-widest">VISIT INN</span>
+                    <span class="realm-btn-ornament left"></span>
+                    <span class="realm-btn-ornament right"></span>
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-24 left-1/2 -translate-x-1/2 animate-bounce">
+            <svg width="24" height="36" viewBox="0 0 24 36" class="scroll-parchment">
+                <rect x="4" y="0" width="16" height="28" rx="2" fill="none" stroke="#c9a84c" stroke-width="0.8" opacity="0.3"/>
+                <line x1="8" y1="6" x2="16" y2="6" stroke="#c9a84c" stroke-width="0.4" opacity="0.3"/>
+                <line x1="8" y1="10" x2="16" y2="10" stroke="#c9a84c" stroke-width="0.4" opacity="0.3"/>
+                <line x1="8" y1="14" x2="14" y2="14" stroke="#c9a84c" stroke-width="0.4" opacity="0.3"/>
+                <circle cx="12" cy="32" r="2" fill="#c9a84c" opacity="0.5" class="scroll-parchment-dot"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ==================== CHARACTER SHEET ==================== -->
+    <section id="character" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-realm-gold text-xs font-cinzel tracking-[0.5em]">I</span>
+                <div class="rune-divider flex-1"></div>
+                <h2 class="font-cinzel text-3xl md:text-4xl font-bold text-realm-parchment">
+                    Character Sheet
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Character Portrait -->
+                <div class="lg:col-span-2">
+                    <div class="character-portrait relative p-6 text-center">
+                        <div class="ornate-frame">
+                            <div class="frame-corner top-left"></div>
+                            <div class="frame-corner top-right"></div>
+                            <div class="frame-corner bottom-left"></div>
+                            <div class="frame-corner bottom-right"></div>
+                        </div>
+                        <div class="portrait-avatar w-32 h-32 mx-auto mb-4 flex items-center justify-center">
+                            <span class="font-cinzel text-4xl text-realm-gold font-bold">ED</span>
+                        </div>
+                        <h3 class="font-cinzel text-xl text-realm-parchment font-semibold mb-1">ELDER DEVELOPER</h3>
+                        <p class="text-realm-gold text-sm font-medieval mb-4">Level 42 Code Wizard</p>
+                        <div class="flex justify-center gap-3 mb-4">
+                            <span class="realm-badge realm-badge-gold">Frontend</span>
+                            <span class="realm-badge realm-badge-magic">Backend</span>
+                            <span class="realm-badge realm-badge-blood">DevOps</span>
+                        </div>
+                        <div class="h-px bg-realm-gold/20 my-4"></div>
+                        <p class="text-realm-text/60 font-crimson text-sm italic leading-relaxed">
+                            A seasoned adventurer who has traversed the vast landscapes of web development, 
+                            conquering beasts of legacy code and forging alliances with modern frameworks.
+                        </p>
+                        <div class="h-px bg-realm-gold/20 my-4"></div>
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="stat-block">
+                                <div class="stat-value font-cinzel text-2xl text-realm-gold font-bold" data-target="50">0</div>
+                                <div class="stat-label font-medieval text-[10px] text-realm-dim">Quests</div>
+                            </div>
+                            <div class="stat-block">
+                                <div class="stat-value font-cinzel text-2xl text-realm-magic font-bold" data-target="5">0</div>
+                                <div class="stat-label font-medieval text-[10px] text-realm-dim">Seasons</div>
+                            </div>
+                            <div class="stat-block">
+                                <div class="stat-value font-cinzel text-2xl text-realm-ember font-bold" data-target="30">0</div>
+                                <div class="stat-label font-medieval text-[10px] text-realm-dim">Allies</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Character Stats -->
+                <div class="lg:col-span-3">
+                    <div class="parchment-scroll p-8">
+                        <div class="text-center mb-6">
+                            <h3 class="font-cinzel text-lg text-realm-gold tracking-widest">ATTRIBUTES</h3>
+                            <div class="rune-divider w-32 mx-auto mt-2"></div>
+                        </div>
+
+                        <div class="space-y-5">
+                            <div class="attribute-row">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="attribute-icon str">STR</span>
+                                        <span class="font-cinzel text-sm text-realm-parchment">Frontend Mastery</span>
+                                    </div>
+                                    <span class="font-cinzel text-sm text-realm-gold">95/100</span>
+                                </div>
+                                <div class="attribute-bar-bg">
+                                    <div class="attribute-bar str" data-width="95"></div>
+                                </div>
+                            </div>
+
+                            <div class="attribute-row">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="attribute-icon int">INT</span>
+                                        <span class="font-cinzel text-sm text-realm-parchment">Backend Wisdom</span>
+                                    </div>
+                                    <span class="font-cinzel text-sm text-realm-gold">88/100</span>
+                                </div>
+                                <div class="attribute-bar-bg">
+                                    <div class="attribute-bar int" data-width="88"></div>
+                                </div>
+                            </div>
+
+                            <div class="attribute-row">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="attribute-icon dex">DEX</span>
+                                        <span class="font-cinzel text-sm text-realm-parchment">DevOps Agility</span>
+                                    </div>
+                                    <span class="font-cinzel text-sm text-realm-gold">75/100</span>
+                                </div>
+                                <div class="attribute-bar-bg">
+                                    <div class="attribute-bar dex" data-width="75"></div>
+                                </div>
+                            </div>
+
+                            <div class="attribute-row">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="attribute-icon wis">WIS</span>
+                                        <span class="font-cinzel text-sm text-realm-parchment">UI/UX Insight</span>
+                                    </div>
+                                    <span class="font-cinzel text-sm text-realm-gold">82/100</span>
+                                </div>
+                                <div class="attribute-bar-bg">
+                                    <div class="attribute-bar wis" data-width="82"></div>
+                                </div>
+                            </div>
+
+                            <div class="attribute-row">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="attribute-icon cha">CHA</span>
+                                        <span class="font-cinzel text-sm text-realm-parchment">Communication</span>
+                                    </div>
+                                    <span class="font-cinzel text-sm text-realm-gold">90/100</span>
+                                </div>
+                                <div class="attribute-bar-bg">
+                                    <div class="attribute-bar cha" data-width="90"></div>
+                                </div>
+                            </div>
+
+                            <div class="attribute-row">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="attribute-icon con">CON</span>
+                                        <span class="font-cinzel text-sm text-realm-parchment">Problem Solving</span>
+                                    </div>
+                                    <span class="font-cinzel text-sm text-realm-gold">85/100</span>
+                                </div>
+                                <div class="attribute-bar-bg">
+                                    <div class="attribute-bar con" data-width="85"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="h-px bg-realm-gold/15 my-6"></div>
+
+                        <div class="quest-log-bio">
+                            <div class="text-center mb-3">
+                                <h3 class="font-cinzel text-sm text-realm-gold tracking-widest">QUEST LOG</h3>
+                            </div>
+                            <div class="space-y-2 text-sm font-crimson">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-realm-gold">&#9733;</span>
+                                    <span class="text-realm-text/70">Currently seeking worthy quests and companions</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-realm-gold">&#9733;</span>
+                                    <span class="text-realm-text/70">Specializes in full-stack enchantments</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-realm-gold">&#9733;</span>
+                                    <span class="text-realm-text/70">Available for guild recruitment</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-realm-ember">&#9733;</span>
+                                    <span class="text-realm-text/70">Mana potion levels: dangerously low</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== QUEST LOG (Projects) ==================== -->
+    <section id="quests" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-realm-gold text-xs font-cinzel tracking-[0.5em]">II</span>
+                <div class="rune-divider flex-1"></div>
+                <h2 class="font-cinzel text-3xl md:text-4xl font-bold text-realm-parchment">
+                    Quest Log
+                </h2>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Quest 1 -->
+                <div class="quest-card group">
+                    <div class="quest-card-inner">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="quest-rank rank-legendary">
+                                <div class="quest-rank-label">LEGENDARY</div>
+                                <div class="quest-difficulty mt-2">
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between mb-2">
+                                    <h3 class="font-cinzel text-lg text-realm-parchment font-semibold group-hover:text-realm-gold transition-colors">The Neural Citadel</h3>
+                                    <span class="quest-status status-complete">COMPLETED</span>
+                                </div>
+                                <p class="text-realm-text/50 font-crimson text-sm leading-relaxed mb-3">Built an AI-powered content management fortress with real-time analytics enchantments and automated publishing rituals.</p>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <span class="quest-loot">React</span>
+                                    <span class="quest-loot">Node.js</span>
+                                    <span class="quest-loot">AI/ML</span>
+                                    <span class="quest-loot-loot">+2,400 XP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 2 -->
+                <div class="quest-card group">
+                    <div class="quest-card-inner">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="quest-rank rank-epic">
+                                <div class="quest-rank-label">EPIC</div>
+                                <div class="quest-difficulty mt-2">
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-empty">&#9733;</span>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between mb-2">
+                                    <h3 class="font-cinzel text-lg text-realm-parchment font-semibold group-hover:text-realm-gold transition-colors">Void Engine Forge</h3>
+                                    <span class="quest-status status-complete">COMPLETED</span>
+                                </div>
+                                <p class="text-realm-text/50 font-crimson text-sm leading-relaxed mb-3">Crafted a WebGL rendering engine capable of conjuring immersive 3D realms with physics simulation magic.</p>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <span class="quest-loot">TypeScript</span>
+                                    <span class="quest-loot">Three.js</span>
+                                    <span class="quest-loot">WebGL</span>
+                                    <span class="quest-loot-loot">+1,800 XP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 3 -->
+                <div class="quest-card group">
+                    <div class="quest-card-inner">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="quest-rank rank-legendary">
+                                <div class="quest-rank-label">LEGENDARY</div>
+                                <div class="quest-difficulty mt-2">
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between mb-2">
+                                    <h3 class="font-cinzel text-lg text-realm-parchment font-semibold group-hover:text-realm-gold transition-colors">Phantom Database</h3>
+                                    <span class="quest-status status-active">IN PROGRESS</span>
+                                </div>
+                                <p class="text-realm-text/50 font-crimson text-sm leading-relaxed mb-3">Engineering a high-performance distributed database with WebAssembly-powered query engine and zero-latency replication spells.</p>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <span class="quest-loot">Rust</span>
+                                    <span class="quest-loot">WASM</span>
+                                    <span class="quest-loot">Distributed Systems</span>
+                                    <span class="quest-loot-loot">+3,100 XP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 4 -->
+                <div class="quest-card group">
+                    <div class="quest-card-inner">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="quest-rank rank-epic">
+                                <div class="quest-rank-label">EPIC</div>
+                                <div class="quest-difficulty mt-2">
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-empty">&#9733;</span>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between mb-2">
+                                    <h3 class="font-cinzel text-lg text-realm-parchment font-semibold group-hover:text-realm-gold transition-colors">Synth Mind Construct</h3>
+                                    <span class="quest-status status-complete">COMPLETED</span>
+                                </div>
+                                <p class="text-realm-text/50 font-crimson text-sm leading-relaxed mb-3">Summoned an AI chatbot platform with custom model training, multi-modal input incantations, and voice synthesis enchantments.</p>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <span class="quest-loot">Next.js</span>
+                                    <span class="quest-loot">AI/ML</span>
+                                    <span class="quest-loot">Voice API</span>
+                                    <span class="quest-loot-loot">+5,200 XP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 5 -->
+                <div class="quest-card group">
+                    <div class="quest-card-inner">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="quest-rank rank-rare">
+                                <div class="quest-rank-label">RARE</div>
+                                <div class="quest-difficulty mt-2">
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-filled">&#9733;</span>
+                                    <span class="star-empty">&#9733;</span>
+                                    <span class="star-empty">&#9733;</span>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between mb-2">
+                                    <h3 class="font-cinzel text-lg text-realm-parchment font-semibold group-hover:text-realm-gold transition-colors">Pixel Forge Workshop</h3>
+                                    <span class="quest-status status-complete">COMPLETED</span>
+                                </div>
+                                <p class="text-realm-text/50 font-crimson text-sm leading-relaxed mb-3">Built a creative design tool with real-time collaboration scrolls, vector editing alchemy, and animation timeline mastery.</p>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <span class="quest-loot">Svelte</span>
+                                    <span class="quest-loot">GSAP</span>
+                                    <span class="quest-loot">Canvas API</span>
+                                    <span class="quest-loot-loot">+1,200 XP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SKILL TREE ==================== -->
+    <section id="skills" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-realm-gold text-xs font-cinzel tracking-[0.5em]">III</span>
+                <div class="rune-divider flex-1"></div>
+                <h2 class="font-cinzel text-3xl md:text-4xl font-bold text-realm-parchment">
+                    Skill Tree
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Skill Tree Node -->
+                <div class="skill-tree-branch">
+                    <div class="skill-node-master">
+                        <div class="skill-node-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        </div>
+                        <h3 class="font-cinzel text-base text-realm-gold font-semibold">Frontend</h3>
+                    </div>
+                    <div class="skill-node-connector"></div>
+                    <div class="space-y-2 pl-4 border-l border-realm-gold/10">
+                        <div class="skill-leaf">React / Next.js</div>
+                        <div class="skill-leaf">TypeScript</div>
+                        <div class="skill-leaf">Three.js / WebGL</div>
+                        <div class="skill-leaf">GSAP / Motion</div>
+                        <div class="skill-leaf">Tailwind / CSS</div>
+                        <div class="skill-leaf">Svelte / Vue</div>
+                    </div>
+                </div>
+
+                <div class="skill-tree-branch">
+                    <div class="skill-node-master">
+                        <div class="skill-node-icon icon-magic">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        </div>
+                        <h3 class="font-cinzel text-base text-realm-magic font-semibold">Backend</h3>
+                    </div>
+                    <div class="skill-node-connector"></div>
+                    <div class="space-y-2 pl-4 border-l border-realm-magic/10">
+                        <div class="skill-leaf">Node.js / Express</div>
+                        <div class="skill-leaf">Python / FastAPI</div>
+                        <div class="skill-leaf">Rust / WASM</div>
+                        <div class="skill-leaf">PostgreSQL / Redis</div>
+                        <div class="skill-leaf">GraphQL / REST</div>
+                        <div class="skill-leaf">MongoDB</div>
+                    </div>
+                </div>
+
+                <div class="skill-tree-branch">
+                    <div class="skill-node-master">
+                        <div class="skill-node-icon icon-ember">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <h3 class="font-cinzel text-base text-realm-ember font-semibold">DevOps</h3>
+                    </div>
+                    <div class="skill-node-connector"></div>
+                    <div class="space-y-2 pl-4 border-l border-realm-ember/10">
+                        <div class="skill-leaf">Docker / K8s</div>
+                        <div class="skill-leaf">AWS / GCP</div>
+                        <div class="skill-leaf">CI/CD Pipelines</div>
+                        <div class="skill-leaf">Terraform</div>
+                        <div class="skill-leaf">Linux / Nginx</div>
+                        <div class="skill-leaf">Monitoring</div>
+                    </div>
+                </div>
+
+                <div class="skill-tree-branch">
+                    <div class="skill-node-master">
+                        <div class="skill-node-icon icon-blood">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                        </div>
+                        <h3 class="font-cinzel text-base text-realm-blood font-semibold">Design</h3>
+                    </div>
+                    <div class="skill-node-connector"></div>
+                    <div class="space-y-2 pl-4 border-l border-realm-blood/10">
+                        <div class="skill-leaf">Figma / XD</div>
+                        <div class="skill-leaf">UI/UX Design</div>
+                        <div class="skill-leaf">Motion Design</div>
+                        <div class="skill-leaf">Design Systems</div>
+                        <div class="skill-leaf">Prototyping</div>
+                        <div class="skill-leaf">Accessibility</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== JOURNEY (Experience) ==================== -->
+    <section id="journey" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-realm-gold text-xs font-cinzel tracking-[0.5em]">IV</span>
+                <div class="rune-divider flex-1"></div>
+                <h2 class="font-cinzel text-3xl md:text-4xl font-bold text-realm-parchment">
+                    Journey Map
+                </h2>
+            </div>
+
+            <div class="journey-path">
+                <!-- Journey Stop 1 -->
+                <div class="journey-stop">
+                    <div class="journey-marker">
+                        <div class="journey-dot"></div>
+                        <div class="journey-line"></div>
+                    </div>
+                    <div class="journey-content">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="journey-year font-cinzel text-realm-gold text-sm">2024 - Present</span>
+                            <span class="quest-status status-active">CURRENT</span>
+                        </div>
+                        <h3 class="font-cinzel text-lg text-realm-parchment font-semibold mb-1">Senior Code Wizard</h3>
+                        <p class="font-medieval text-realm-gold/60 text-sm mb-2">CyberCorp Guild</p>
+                        <p class="text-realm-text/50 font-crimson text-sm leading-relaxed">Led frontend architecture for 10+ enterprise quests. Built design systems wielded by 200+ guild members. Mentored apprentice developers.</p>
+                    </div>
+                </div>
+
+                <!-- Journey Stop 2 -->
+                <div class="journey-stop">
+                    <div class="journey-marker">
+                        <div class="journey-dot"></div>
+                        <div class="journey-line"></div>
+                    </div>
+                    <div class="journey-content">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="journey-year font-cinzel text-realm-gold text-sm">2022 - 2024</span>
+                        </div>
+                        <h3 class="font-cinzel text-lg text-realm-parchment font-semibold mb-1">Full-Stack Battlemage</h3>
+                        <p class="font-medieval text-realm-magic/60 text-sm mb-2">Nexalab Faction</p>
+                        <p class="text-realm-text/50 font-crimson text-sm leading-relaxed">Developed real-time data visualization enchantments. Implemented microservices architecture serving 1M+ daily realm visitors.</p>
+                    </div>
+                </div>
+
+                <!-- Journey Stop 3 -->
+                <div class="journey-stop">
+                    <div class="journey-marker">
+                        <div class="journey-dot"></div>
+                        <div class="journey-line"></div>
+                    </div>
+                    <div class="journey-content">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="journey-year font-cinzel text-realm-gold text-sm">2021 - 2022</span>
+                        </div>
+                        <h3 class="font-cinzel text-lg text-realm-parchment font-semibold mb-1">Frontend Scout</h3>
+                        <p class="font-medieval text-realm-ember/60 text-sm mb-2">Pixelworks Forge</p>
+                        <p class="text-realm-text/50 font-crimson text-sm leading-relaxed">Built interactive web experiences with WebGL and GSAP magic. Delivered 15+ client quests with pixel-perfect precision.</p>
+                    </div>
+                </div>
+
+                <!-- Journey Stop 4 -->
+                <div class="journey-stop">
+                    <div class="journey-marker">
+                        <div class="journey-dot journey-dot-final"></div>
+                    </div>
+                    <div class="journey-content">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="journey-year font-cinzel text-realm-gold text-sm">2020 - 2021</span>
+                        </div>
+                        <h3 class="font-cinzel text-lg text-realm-parchment font-semibold mb-1">Apprentice Developer</h3>
+                        <p class="font-medieval text-realm-blood/60 text-sm mb-2">CodeForge Academy</p>
+                        <p class="text-realm-text/50 font-crimson text-sm leading-relaxed">Began the journey building responsive web applications. Learned agile party formations and CI/CD deployment rituals.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== INN (Contact) ==================== -->
+    <section id="inn" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-3xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-realm-gold text-xs font-cinzel tracking-[0.5em]">V</span>
+                <div class="rune-divider flex-1"></div>
+                <h2 class="font-cinzel text-3xl md:text-4xl font-bold text-realm-parchment">
+                    The Inn
+                </h2>
+            </div>
+
+            <div class="text-center mb-12">
+                <p class="text-realm-text/50 font-crimson text-lg italic max-w-md mx-auto">Rest here, traveler. Send a raven and I shall respond before the next moon.</p>
+            </div>
+
+            <div class="inn-scroll p-8">
+                <form id="contact-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="realm-input-group">
+                            <label class="text-xs font-cinzel text-realm-gold/60 tracking-widest mb-2 block">Your Name</label>
+                            <input type="text" class="realm-input w-full" placeholder="Enter thy name..." required>
+                        </div>
+                        <div class="realm-input-group">
+                            <label class="text-xs font-cinzel text-realm-gold/60 tracking-widest mb-2 block">Raven Address</label>
+                            <input type="email" class="realm-input w-full" placeholder="thy@email.com" required>
+                        </div>
+                    </div>
+                    <div class="realm-input-group">
+                        <label class="text-xs font-cinzel text-realm-gold/60 tracking-widest mb-2 block">Quest Type</label>
+                        <select class="realm-input w-full">
+                            <option value="">Select thy quest type...</option>
+                            <option value="freelance">Freelance Quest</option>
+                            <option value="contract">Guild Contract</option>
+                            <option value="collab">Alliance</option>
+                            <option value="hire">Guild Recruitment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="realm-input-group">
+                        <label class="text-xs font-cinzel text-realm-gold/60 tracking-widest mb-2 block">Thy Message</label>
+                        <textarea class="realm-input w-full h-32 resize-none" placeholder="Speak thy words..." required></textarea>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="realm-btn realm-btn-large">
+                            <span class="realm-btn-content font-cinzel text-sm tracking-widest">SEND RAVEN</span>
+                            <span class="realm-btn-ornament left"></span>
+                            <span class="realm-btn-ornament right"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative py-12 px-4 border-t border-realm-gold/10">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-realm-dim text-xs font-cinzel">
+                <span class="text-realm-gold">ELDER DEV</span> &bull; All quests reserved &bull; Anno 2025
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#" class="text-realm-dim hover:text-realm-gold transition-colors text-xs font-cinzel tracking-wider">GITHUB</a>
+                <a href="#" class="text-realm-dim hover:text-realm-gold transition-colors text-xs font-cinzel tracking-wider">LINKEDIN</a>
+                <a href="#" class="text-realm-dim hover:text-realm-gold transition-colors text-xs font-cinzel tracking-wider">TWITTER</a>
+                <a href="#" class="text-realm-dim hover:text-realm-gold transition-colors text-xs font-cinzel tracking-wider">DRIBBBLE</a>
+            </div>
+            <div class="text-realm-dim/50 text-[10px] font-medieval">Forged in the fires of dedication</div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

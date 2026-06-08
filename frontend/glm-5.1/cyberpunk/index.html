@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS_DEV // Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            cyan: '#00f0ff',
+                            magenta: '#ff00aa',
+                            purple: '#7b2fff',
+                            void: '#0a0a0f',
+                            panel: '#0d0d18',
+                            text: '#e0e0ff',
+                            dim: '#4a4a6a',
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        terminal: ['Share Tech Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-neon-void text-neon-text font-mono overflow-x-hidden">
+
+    <!-- Noise Overlay -->
+    <div id="noise-overlay"></div>
+
+    <!-- Scanlines -->
+    <div id="scanlines"></div>
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor">
+        <div class="cursor-dot"></div>
+        <div class="cursor-ring"></div>
+        <div class="cursor-trail"></div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loader" class="fixed inset-0 z-[9999] bg-neon-void flex flex-col items-center justify-center">
+        <canvas id="loader-particles" class="absolute inset-0"></canvas>
+        <div class="relative z-10 text-center">
+            <div class="loader-glitch" data-text="NEXUS_DEV">NEXUS_DEV</div>
+            <div class="mt-6 w-64 h-[2px] bg-neon-dim/30 rounded overflow-hidden">
+                <div id="load-bar" class="h-full bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-magenta rounded" style="width:0%"></div>
+            </div>
+            <p id="load-text" class="mt-3 text-neon-dim text-xs terminal tracking-widest">INITIALIZING SYSTEMS...</p>
+            <div class="mt-4 flex gap-2 justify-center">
+                <span class="loader-dot"></span>
+                <span class="loader-dot"></span>
+                <span class="loader-dot"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <nav id="main-nav" class="fixed left-0 top-0 h-full z-50 flex flex-col items-center py-8 px-2 gap-6 nav-sidebar">
+        <div class="nav-logo font-orbitron text-neon-cyan text-xs font-bold tracking-widest writing-mode-vertical">NX</div>
+        <div class="flex-1 flex flex-col items-center gap-4 mt-4">
+            <a href="#hero" class="nav-link active" data-section="hero">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </span>
+                <span class="nav-label">HOME</span>
+            </a>
+            <a href="#about" class="nav-link" data-section="about">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <span class="nav-label">ABOUT</span>
+            </a>
+            <a href="#projects" class="nav-link" data-section="projects">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </span>
+                <span class="nav-label">MISSIONS</span>
+            </a>
+            <a href="#skills" class="nav-link" data-section="skills">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+                <span class="nav-label">SKILLS</span>
+            </a>
+            <a href="#experience" class="nav-link" data-section="experience">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </span>
+                <span class="nav-label">LOG</span>
+            </a>
+            <a href="#contact" class="nav-link" data-section="contact">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </span>
+                <span class="nav-label">COMMS</span>
+            </a>
+        </div>
+        <button id="sound-toggle" class="mt-auto text-neon-dim hover:text-neon-cyan transition-colors">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+        </button>
+    </nav>
+
+    <!-- Scroll Progress -->
+    <div id="scroll-progress" class="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-magenta z-[100]"></div>
+
+    <!-- Floating HUD Elements -->
+    <div id="hud-top-left" class="fixed top-4 left-16 z-40 hud-element">
+        <span class="text-[10px] text-neon-dim terminal tracking-widest">SYS.STATUS: <span class="text-neon-cyan">ONLINE</span></span>
+    </div>
+    <div id="hud-top-right" class="fixed top-4 right-4 z-40 hud-element text-right">
+        <span class="text-[10px] text-neon-dim terminal tracking-widest">FPS: <span id="fps-counter" class="text-neon-cyan">60</span></span><br>
+        <span class="text-[10px] text-neon-dim terminal tracking-widest">TIME: <span id="hud-time" class="text-neon-magenta">--:--:--</span></span>
+    </div>
+    <div id="hud-bottom-left" class="fixed bottom-4 left-16 z-40 hud-element">
+        <span class="text-[10px] text-neon-dim terminal tracking-widest">COORD: <span id="hud-coords" class="text-neon-cyan">0.000 / 0.000</span></span>
+    </div>
+    <div id="hud-bottom-right" class="fixed bottom-4 right-4 z-40 hud-element text-right">
+        <span class="text-[10px] text-neon-dim terminal tracking-widest">v2.0.77 // <span class="text-neon-purple">NEXUS_PROTOCOL</span></span>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <canvas id="hero-particles" class="absolute inset-0"></canvas>
+        <div class="hero-grid-bg absolute inset-0"></div>
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+            <div class="mb-4 overflow-hidden">
+                <p class="text-neon-cyan text-xs terminal tracking-[0.5em] mb-6 hero-line opacity-0">// WELCOME TO THE GRID</p>
+            </div>
+            <h1 class="hero-title font-orbitron text-6xl md:text-8xl lg:text-9xl font-black leading-none mb-2 opacity-0">
+                <span class="glitch-text" data-text="NEXUS">NEXUS</span>
+            </h1>
+            <h2 class="hero-title font-orbitron text-2xl md:text-4xl lg:text-5xl font-light text-neon-cyan/60 mb-8 opacity-0">
+                <span class="scramble-text">DEVELOPER</span>
+            </h2>
+            <div class="hero-line opacity-0 flex items-center justify-center gap-4 mb-12">
+                <div class="h-px w-16 bg-gradient-to-r from-transparent to-neon-cyan/50"></div>
+                <span class="text-neon-dim text-xs terminal tracking-[0.3em]">FULL-STACK ENGINEER</span>
+                <div class="h-px w-16 bg-gradient-to-l from-transparent to-neon-cyan/50"></div>
+            </div>
+            <div class="hero-line opacity-0 flex items-center justify-center gap-6">
+                <a href="#projects" class="cyber-btn">
+                    <span class="cyber-btn-content font-orbitron text-xs tracking-widest">VIEW MISSIONS</span>
+                    <span class="cyber-btn-glitch"></span>
+                </a>
+                <a href="#contact" class="cyber-btn cyber-btn-outline">
+                    <span class="cyber-btn-content font-orbitron text-xs tracking-widest">OPEN COMMS</span>
+                    <span class="cyber-btn-glitch"></span>
+                </a>
+            </div>
+        </div>
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <div class="w-5 h-8 border border-neon-cyan/30 rounded-full flex items-start justify-center p-1">
+                <div class="w-1 h-2 bg-neon-cyan rounded-full animate-scroll-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-neon-cyan text-xs terminal tracking-[0.5em]">01</span>
+                <div class="h-px flex-1 bg-gradient-to-r from-neon-cyan/30 to-transparent"></div>
+                <h2 class="font-orbitron text-3xl md:text-4xl font-bold">
+                    <span class="text-neon-cyan">//</span> ABOUT
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                <!-- Holographic Card -->
+                <div class="holo-card relative p-8 rounded-sm">
+                    <div class="holo-card-border"></div>
+                    <div class="absolute top-3 left-3 text-[10px] text-neon-cyan/40 terminal">PROFILE.DAT</div>
+                    <div class="absolute top-3 right-3 text-[10px] text-neon-magenta/40 terminal">SIZE: 2.4KB</div>
+                    <div class="mt-6 mb-6 h-px bg-neon-cyan/10"></div>
+                    <div class="flex items-center gap-6 mb-6">
+                        <div class="w-20 h-20 rounded border border-neon-cyan/30 bg-neon-cyan/5 flex items-center justify-center hologram-avatar">
+                            <span class="font-orbitron text-2xl text-neon-cyan font-bold">NX</span>
+                        </div>
+                        <div>
+                            <h3 class="font-orbitron text-lg text-neon-text font-semibold">NEXUS_DEV</h3>
+                            <p class="text-neon-cyan text-xs terminal">FULL-STACK DEVELOPER</p>
+                            <p class="text-neon-dim text-xs terminal mt-1">LOCATION: <span class="text-neon-magenta">DIGITAL_REALM.99</span></p>
+                        </div>
+                    </div>
+                    <p class="text-neon-text/70 text-sm leading-relaxed terminal">
+                        A digital architect operating at the intersection of code and creativity. 
+                        Specializing in building high-performance, visually striking web applications 
+                        that push the boundaries of what's possible in the browser. 5+ years of 
+                        experience crafting experiences that merge clean architecture with immersive design.
+                    </p>
+                    <div class="mt-6 h-px bg-neon-cyan/10"></div>
+                    <div class="grid grid-cols-3 gap-4 mt-4 text-center">
+                        <div>
+                            <div class="font-orbitron text-2xl text-neon-cyan font-bold stat-number" data-target="50">0</div>
+                            <div class="text-[10px] text-neon-dim terminal mt-1">PROJECTS</div>
+                        </div>
+                        <div>
+                            <div class="font-orbitron text-2xl text-neon-magenta font-bold stat-number" data-target="5">0</div>
+                            <div class="text-[10px] text-neon-dim terminal mt-1">YEARS EXP</div>
+                        </div>
+                        <div>
+                            <div class="font-orbitron text-2xl text-neon-purple font-bold stat-number" data-target="30">0</div>
+                            <div class="text-[10px] text-neon-dim terminal mt-1">CLIENTS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Diagnostics -->
+                <div class="space-y-6">
+                    <div class="text-xs text-neon-cyan terminal tracking-[0.3em] mb-4">&gt; SYSTEM_DIAGNOSTICS</div>
+                    
+                    <div class="diagnostic-item">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-neon-text/80 terminal">FRONTEND_DEV</span>
+                            <span class="text-xs text-neon-cyan terminal">95%</span>
+                        </div>
+                        <div class="h-2 bg-neon-dim/10 rounded-full overflow-hidden">
+                            <div class="diagnostic-bar h-full bg-gradient-to-r from-neon-cyan to-neon-purple rounded-full" data-width="95"></div>
+                        </div>
+                    </div>
+                    <div class="diagnostic-item">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-neon-text/80 terminal">BACKEND_DEV</span>
+                            <span class="text-xs text-neon-cyan terminal">88%</span>
+                        </div>
+                        <div class="h-2 bg-neon-dim/10 rounded-full overflow-hidden">
+                            <div class="diagnostic-bar h-full bg-gradient-to-r from-neon-purple to-neon-magenta rounded-full" data-width="88"></div>
+                        </div>
+                    </div>
+                    <div class="diagnostic-item">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-neon-text/80 terminal">UI_UX_DESIGN</span>
+                            <span class="text-xs text-neon-cyan terminal">82%</span>
+                        </div>
+                        <div class="h-2 bg-neon-dim/10 rounded-full overflow-hidden">
+                            <div class="diagnostic-bar h-full bg-gradient-to-r from-neon-magenta to-neon-cyan rounded-full" data-width="82"></div>
+                        </div>
+                    </div>
+                    <div class="diagnostic-item">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-neon-text/80 terminal">DEVOPS</span>
+                            <span class="text-xs text-neon-cyan terminal">75%</span>
+                        </div>
+                        <div class="h-2 bg-neon-dim/10 rounded-full overflow-hidden">
+                            <div class="diagnostic-bar h-full bg-gradient-to-r from-neon-cyan to-neon-purple rounded-full" data-width="75"></div>
+                        </div>
+                    </div>
+                    <div class="diagnostic-item">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-neon-text/80 terminal">MOBILE_DEV</span>
+                            <span class="text-xs text-neon-cyan terminal">70%</span>
+                        </div>
+                        <div class="h-2 bg-neon-dim/10 rounded-full overflow-hidden">
+                            <div class="diagnostic-bar h-full bg-gradient-to-r from-neon-purple to-neon-magenta rounded-full" data-width="70"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 p-4 bg-neon-void/50 border border-neon-cyan/10 rounded-sm">
+                        <div class="text-[10px] text-neon-cyan/40 terminal mb-2">&gt; cat status.log</div>
+                        <div class="terminal text-xs text-neon-text/50 leading-relaxed">
+                            <span class="text-neon-cyan">[OK]</span> Currently accepting new missions<br>
+                            <span class="text-neon-cyan">[OK]</span> Open to freelance & contract work<br>
+                            <span class="text-neon-cyan">[OK]</span> Available for collaboration<br>
+                            <span class="text-neon-magenta">[--]</span> Coffee levels: <span class="text-neon-cyan">CRITICAL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-neon-cyan text-xs terminal tracking-[0.5em]">02</span>
+                <div class="h-px flex-1 bg-gradient-to-r from-neon-cyan/30 to-transparent"></div>
+                <h2 class="font-orbitron text-3xl md:text-4xl font-bold">
+                    <span class="text-neon-cyan">//</span> MISSIONS
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Project Card 1 -->
+                <div class="project-card group relative" data-project="1">
+                    <div class="project-card-inner">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-magenta"></div>
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="text-[10px] text-neon-dim terminal">MISSION #001</div>
+                                <div class="flex gap-1">
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/20 rounded-sm">REACT</span>
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-purple/10 text-neon-purple border border-neon-purple/20 rounded-sm">NODE</span>
+                                </div>
+                            </div>
+                            <h3 class="font-orbitron text-lg font-bold text-neon-text mb-2 group-hover:text-neon-cyan transition-colors">NEURAL_CMS</h3>
+                            <p class="text-sm text-neon-text/50 terminal leading-relaxed mb-4">AI-powered content management system with real-time analytics and automated publishing pipeline.</p>
+                            <div class="flex items-center gap-4 text-xs text-neon-dim terminal">
+                                <span class="text-neon-cyan">&#9733; 2.4k</span>
+                                <span>&#9656; LIVE</span>
+                            </div>
+                        </div>
+                        <div class="project-card-hover-bg"></div>
+                    </div>
+                </div>
+
+                <!-- Project Card 2 -->
+                <div class="project-card group relative" data-project="2">
+                    <div class="project-card-inner">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon-magenta via-neon-cyan to-neon-purple"></div>
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="text-[10px] text-neon-dim terminal">MISSION #002</div>
+                                <div class="flex gap-1">
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/20 rounded-sm">TS</span>
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-magenta/10 text-neon-magenta border border-neon-magenta/20 rounded-sm">THREE.JS</span>
+                                </div>
+                            </div>
+                            <h3 class="font-orbitron text-lg font-bold text-neon-text mb-2 group-hover:text-neon-magenta transition-colors">VOID_ENGINE</h3>
+                            <p class="text-sm text-neon-text/50 terminal leading-relaxed mb-4">WebGL rendering engine for creating immersive 3D web experiences with physics simulation.</p>
+                            <div class="flex items-center gap-4 text-xs text-neon-dim terminal">
+                                <span class="text-neon-magenta">&#9733; 1.8k</span>
+                                <span>&#9656; LIVE</span>
+                            </div>
+                        </div>
+                        <div class="project-card-hover-bg"></div>
+                    </div>
+                </div>
+
+                <!-- Project Card 3 -->
+                <div class="project-card group relative" data-project="3">
+                    <div class="project-card-inner">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon-purple via-neon-magenta to-neon-cyan"></div>
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="text-[10px] text-neon-dim terminal">MISSION #003</div>
+                                <div class="flex gap-1">
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-purple/10 text-neon-purple border border-neon-purple/20 rounded-sm">RUST</span>
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/20 rounded-sm">WASM</span>
+                                </div>
+                            </div>
+                            <h3 class="font-orbitron text-lg font-bold text-neon-text mb-2 group-hover:text-neon-purple transition-colors">PHANTOM_DB</h3>
+                            <p class="text-sm text-neon-text/50 terminal leading-relaxed mb-4">High-performance distributed database with WebAssembly-powered query engine and zero-latency replication.</p>
+                            <div class="flex items-center gap-4 text-xs text-neon-dim terminal">
+                                <span class="text-neon-purple">&#9733; 3.1k</span>
+                                <span>&#9656; BETA</span>
+                            </div>
+                        </div>
+                        <div class="project-card-hover-bg"></div>
+                    </div>
+                </div>
+
+                <!-- Project Card 4 -->
+                <div class="project-card group relative" data-project="4">
+                    <div class="project-card-inner">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon-cyan to-neon-magenta"></div>
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="text-[10px] text-neon-dim terminal">MISSION #004</div>
+                                <div class="flex gap-1">
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/20 rounded-sm">NEXT</span>
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-purple/10 text-neon-purple border border-neon-purple/20 rounded-sm">AI/ML</span>
+                                </div>
+                            </div>
+                            <h3 class="font-orbitron text-lg font-bold text-neon-text mb-2 group-hover:text-neon-cyan transition-colors">SYNTH_MIND</h3>
+                            <p class="text-sm text-neon-text/50 terminal leading-relaxed mb-4">AI chatbot platform with custom model training, multi-modal input, and real-time voice synthesis.</p>
+                            <div class="flex items-center gap-4 text-xs text-neon-dim terminal">
+                                <span class="text-neon-cyan">&#9733; 5.2k</span>
+                                <span>&#9656; LIVE</span>
+                            </div>
+                        </div>
+                        <div class="project-card-hover-bg"></div>
+                    </div>
+                </div>
+
+                <!-- Project Card 5 -->
+                <div class="project-card group relative" data-project="5">
+                    <div class="project-card-inner">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon-magenta to-neon-purple"></div>
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="text-[10px] text-neon-dim terminal">MISSION #005</div>
+                                <div class="flex gap-1">
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-magenta/10 text-neon-magenta border border-neon-magenta/20 rounded-sm">SVELTE</span>
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/20 rounded-sm">GSAP</span>
+                                </div>
+                            </div>
+                            <h3 class="font-orbitron text-lg font-bold text-neon-text mb-2 group-hover:text-neon-magenta transition-colors">PIXEL_FORGE</h3>
+                            <p class="text-sm text-neon-text/50 terminal leading-relaxed mb-4">Creative design tool with real-time collaboration, vector editing, and animation timeline for web designers.</p>
+                            <div class="flex items-center gap-4 text-xs text-neon-dim terminal">
+                                <span class="text-neon-magenta">&#9733; 1.2k</span>
+                                <span>&#9656; LIVE</span>
+                            </div>
+                        </div>
+                        <div class="project-card-hover-bg"></div>
+                    </div>
+                </div>
+
+                <!-- Project Card 6 -->
+                <div class="project-card group relative" data-project="6">
+                    <div class="project-card-inner">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon-purple to-neon-cyan"></div>
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="text-[10px] text-neon-dim terminal">MISSION #006</div>
+                                <div class="flex gap-1">
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-purple/10 text-neon-purple border border-neon-purple/20 rounded-sm">GO</span>
+                                    <span class="px-2 py-0.5 text-[9px] terminal bg-neon-magenta/10 text-neon-magenta border border-neon-magenta/20 rounded-sm">K8S</span>
+                                </div>
+                            </div>
+                            <h3 class="font-orbitron text-lg font-bold text-neon-text mb-2 group-hover:text-neon-purple transition-colors">CLOUD_NEXUS</h3>
+                            <p class="text-sm text-neon-text/50 terminal leading-relaxed mb-4">Infrastructure orchestration platform with auto-scaling, monitoring dashboards, and zero-downtime deployments.</p>
+                            <div class="flex items-center gap-4 text-xs text-neon-dim terminal">
+                                <span class="text-neon-purple">&#9733; 890</span>
+                                <span>&#9656; LIVE</span>
+                            </div>
+                        </div>
+                        <div class="project-card-hover-bg"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-neon-cyan text-xs terminal tracking-[0.5em]">03</span>
+                <div class="h-px flex-1 bg-gradient-to-r from-neon-cyan/30 to-transparent"></div>
+                <h2 class="font-orbitron text-3xl md:text-4xl font-bold">
+                    <span class="text-neon-cyan">//</span> SKILLS
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="skill-module" data-skill="frontend">
+                    <div class="p-6 border border-neon-cyan/10 rounded-sm bg-neon-panel/50 hover:border-neon-cyan/40 transition-all duration-500 h-full">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 border border-neon-cyan/30 flex items-center justify-center">
+                                <span class="text-neon-cyan font-orbitron text-xs">FE</span>
+                            </div>
+                            <h3 class="font-orbitron text-sm text-neon-text font-semibold">FRONTEND</h3>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> React / Next.js</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> TypeScript</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> Three.js / WebGL</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> GSAP / Framer Motion</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> Tailwind / CSS</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> Svelte / Vue</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="skill-module" data-skill="backend">
+                    <div class="p-6 border border-neon-magenta/10 rounded-sm bg-neon-panel/50 hover:border-neon-magenta/40 transition-all duration-500 h-full">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 border border-neon-magenta/30 flex items-center justify-center">
+                                <span class="text-neon-magenta font-orbitron text-xs">BE</span>
+                            </div>
+                            <h3 class="font-orbitron text-sm text-neon-text font-semibold">BACKEND</h3>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="skill-tag"><span class="text-neon-magenta">&#9656;</span> Node.js / Express</div>
+                            <div class="skill-tag"><span class="text-neon-magenta">&#9656;</span> Python / FastAPI</div>
+                            <div class="skill-tag"><span class="text-neon-magenta">&#9656;</span> Rust / WASM</div>
+                            <div class="skill-tag"><span class="text-neon-magenta">&#9656;</span> PostgreSQL / Redis</div>
+                            <div class="skill-tag"><span class="text-neon-magenta">&#9656;</span> GraphQL / REST</div>
+                            <div class="skill-tag"><span class="text-neon-magenta">&#9656;</span> MongoDB</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="skill-module" data-skill="devops">
+                    <div class="p-6 border border-neon-purple/10 rounded-sm bg-neon-panel/50 hover:border-neon-purple/40 transition-all duration-500 h-full">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 border border-neon-purple/30 flex items-center justify-center">
+                                <span class="text-neon-purple font-orbitron text-xs">DO</span>
+                            </div>
+                            <h3 class="font-orbitron text-sm text-neon-text font-semibold">DEVOPS</h3>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="skill-tag"><span class="text-neon-purple">&#9656;</span> Docker / K8s</div>
+                            <div class="skill-tag"><span class="text-neon-purple">&#9656;</span> AWS / GCP</div>
+                            <div class="skill-tag"><span class="text-neon-purple">&#9656;</span> CI/CD Pipelines</div>
+                            <div class="skill-tag"><span class="text-neon-purple">&#9656;</span> Terraform</div>
+                            <div class="skill-tag"><span class="text-neon-purple">&#9656;</span> Linux / Nginx</div>
+                            <div class="skill-tag"><span class="text-neon-purple">&#9656;</span> Monitoring</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="skill-module" data-skill="design">
+                    <div class="p-6 border border-neon-cyan/10 rounded-sm bg-neon-panel/50 hover:border-neon-cyan/40 transition-all duration-500 h-full">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 border border-neon-cyan/30 flex items-center justify-center">
+                                <span class="text-neon-cyan font-orbitron text-xs">UX</span>
+                            </div>
+                            <h3 class="font-orbitron text-sm text-neon-text font-semibold">DESIGN</h3>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> Figma / XD</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> UI/UX Design</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> Motion Design</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> Design Systems</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> Prototyping</div>
+                            <div class="skill-tag"><span class="text-neon-cyan">&#9656;</span> Accessibility</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-neon-cyan text-xs terminal tracking-[0.5em]">04</span>
+                <div class="h-px flex-1 bg-gradient-to-r from-neon-cyan/30 to-transparent"></div>
+                <h2 class="font-orbitron text-3xl md:text-4xl font-bold">
+                    <span class="text-neon-cyan">//</span> LOG
+                </h2>
+            </div>
+
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <div class="flex gap-2">
+                        <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                        <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+                        <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
+                    </div>
+                    <span class="text-[10px] text-neon-dim terminal">experience.log</span>
+                    <div></div>
+                </div>
+                <div class="terminal-body">
+                    <div class="terminal-line" data-delay="0">
+                        <span class="text-neon-cyan terminal-prompt">$</span>
+                        <span class="text-neon-text/80"> cat experience.log</span>
+                    </div>
+                    <div class="terminal-line mt-4" data-delay="200">
+                        <span class="text-neon-magenta">[2024 - NOW]</span>
+                        <span class="text-neon-text/80"> SENIOR DEVELOPER @ CYBERCORP</span>
+                        <br><span class="text-neon-text/40 terminal ml-6">Led frontend architecture for 10+ enterprise applications. Built design systems used by 200+ developers. Mentored junior team members.</span>
+                    </div>
+                    <div class="terminal-line mt-4" data-delay="400">
+                        <span class="text-neon-magenta">[2022 - 2024]</span>
+                        <span class="text-neon-text/80"> FULL-STACK DEV @ NEXALAB</span>
+                        <br><span class="text-neon-text/40 terminal ml-6">Developed real-time data visualization platforms. Implemented microservices architecture serving 1M+ daily users.</span>
+                    </div>
+                    <div class="terminal-line mt-4" data-delay="600">
+                        <span class="text-neon-magenta">[2021 - 2022]</span>
+                        <span class="text-neon-text/80"> FRONTEND DEV @ PIXELWORKS</span>
+                        <br><span class="text-neon-text/40 terminal ml-6">Built interactive web experiences with WebGL and GSAP. Delivered 15+ client projects with pixel-perfect implementations.</span>
+                    </div>
+                    <div class="terminal-line mt-4" data-delay="800">
+                        <span class="text-neon-magenta">[2020 - 2021]</span>
+                        <span class="text-neon-text/80"> JR. DEVELOPER @ CODEFORGE</span>
+                        <br><span class="text-neon-text/40 terminal ml-6">Started professional career building responsive web applications. Learned agile workflows and CI/CD pipelines.</span>
+                    </div>
+                    <div class="terminal-line mt-6" data-delay="1000">
+                        <span class="text-neon-cyan terminal-prompt">$</span>
+                        <span class="text-neon-text/80 cursor-blink"> _</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="relative py-32 px-4 md:px-8 lg:px-16">
+        <div class="max-w-3xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-header">
+                <span class="text-neon-cyan text-xs terminal tracking-[0.5em]">05</span>
+                <div class="h-px flex-1 bg-gradient-to-r from-neon-cyan/30 to-transparent"></div>
+                <h2 class="font-orbitron text-3xl md:text-4xl font-bold">
+                    <span class="text-neon-cyan">//</span> COMMS
+                </h2>
+            </div>
+
+            <div class="text-center mb-12">
+                <p class="text-neon-text/60 terminal text-sm max-w-md mx-auto">Ready to start a new mission? Send a transmission and I'll respond within 24 hours.</p>
+            </div>
+
+            <form id="contact-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="cyber-input-group">
+                        <label class="text-[10px] text-neon-cyan/60 terminal tracking-widest mb-2 block">CALLSIGN</label>
+                        <input type="text" class="cyber-input w-full" placeholder="Your name..." required>
+                    </div>
+                    <div class="cyber-input-group">
+                        <label class="text-[10px] text-neon-cyan/60 terminal tracking-widest mb-2 block">FREQUENCY</label>
+                        <input type="email" class="cyber-input w-full" placeholder="your@email.com" required>
+                    </div>
+                </div>
+                <div class="cyber-input-group">
+                    <label class="text-[10px] text-neon-cyan/60 terminal tracking-widest mb-2 block">MISSION_TYPE</label>
+                    <select class="cyber-input w-full">
+                        <option value="">Select mission type...</option>
+                        <option value="freelance">Freelance Project</option>
+                        <option value="contract">Contract Work</option>
+                        <option value="collab">Collaboration</option>
+                        <option value="hire">Full-time Hire</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="cyber-input-group">
+                    <label class="text-[10px] text-neon-cyan/60 terminal tracking-widest mb-2 block">TRANSMISSION</label>
+                    <textarea class="cyber-input w-full h-32 resize-none" placeholder="Describe your mission..." required></textarea>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="cyber-btn cyber-btn-large">
+                        <span class="cyber-btn-content font-orbitron text-sm tracking-widest">TRANSMIT MESSAGE</span>
+                        <span class="cyber-btn-glitch"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative py-12 px-4 border-t border-neon-cyan/10">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-neon-dim text-xs terminal">
+                <span class="text-neon-cyan">NEXUS_DEV</span> // ALL RIGHTS RESERVED // 2025
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#" class="text-neon-dim hover:text-neon-cyan transition-colors text-xs terminal">GITHUB</a>
+                <a href="#" class="text-neon-dim hover:text-neon-cyan transition-colors text-xs terminal">LINKEDIN</a>
+                <a href="#" class="text-neon-dim hover:text-neon-cyan transition-colors text-xs terminal">TWITTER</a>
+                <a href="#" class="text-neon-dim hover:text-neon-cyan transition-colors text-xs terminal">DRIBBBLE</a>
+            </div>
+            <div class="text-neon-dim/50 text-[10px] terminal">DESIGNED & BUILT IN THE GRID</div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIZU // Select Your Fighter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: { 50: '#2a2a2a', 100: '#222222', 200: '#1c1c1c', 300: '#181818', 400: '#141414', 500: '#111111', 600: '#0e0e0e', 700: '#0a0a0a', 800: '#070707', 900: '#040404' },
+                        molten: { 50: '#f5e6c8', 100: '#e8d1a0', 200: '#dbb878', 300: '#d4a853', 400: '#c9983e', 500: '#b8872f', 600: '#9a6f24', 700: '#7c581c', 800: '#5e4214', 900: '#3f2c0d' },
+                        steel: { 50: '#c8d1de', 100: '#adb9cc', 200: '#96a5bb', 300: '#8a9bb2', 400: '#6e829e', 500: '#576b85', 600: '#44546b', 700: '#313e51', 800: '#1e2937', 900: '#0f141d' },
+                        crimson: { 50: '#f5c8cc', 100: '#e89da4', 200: '#db727c', 300: '#c93545', 400: '#b01e30', 500: '#8f1828', 600: '#6e121f', 700: '#4d0c16', 800: '#2c070d', 900: '#0b0304' },
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        mono: ['IBM Plex Mono', 'monospace'],
+                        serif: ['Cormorant Garamond', 'serif'],
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'fade-in': 'fadeIn 0.6s ease forwards',
+                        'slide-right': 'slideRight 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-left': 'slideLeft 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'scale-in': 'scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                        'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'shimmer': 'shimmer 3s ease-in-out infinite',
+                        'glitch-1': 'glitch1 2.5s infinite',
+                        'count-in': 'countIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'line-expand': 'lineExpand 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-obsidian-700 text-steel-100 font-mono overflow-x-hidden selection:bg-molten-300/30 selection:text-molten-50">
+
+    <canvas id="bg-canvas" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+
+    <div id="grain" class="fixed inset-0 z-[1] pointer-events-none opacity-[0.03]"></div>
+
+    <div id="loader" class="fixed inset-0 z-[9999] bg-obsidian-700 flex items-center justify-center">
+        <div class="text-center relative z-10">
+            <div class="relative inline-block mb-8">
+                <div class="w-24 h-24 border border-molten-300/20 rotate-45 animate-pulse-glow"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="font-display text-3xl text-molten-300 font-bold -rotate-45 tracking-wider">K</span>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <p class="font-mono text-[11px] text-steel-400 tracking-[0.4em] uppercase">Preparing Arena</p>
+                <div class="w-48 h-[1px] bg-obsidian-50/20 mx-auto overflow-hidden">
+                    <div id="load-bar" class="h-full bg-gradient-to-r from-molten-300 via-molten-200 to-molten-300" style="width:0%"></div>
+                </div>
+                <p id="load-pct" class="font-mono text-molten-300/60 text-[10px] tracking-[0.3em]">0%</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="scroll-progress" class="fixed top-0 left-0 h-[2px] z-[100] bg-gradient-to-r from-molten-300 to-crimson-300 transition-all duration-150"></div>
+
+    <nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between backdrop-blur-md bg-obsidian-700/70 border-b border-obsidian-50/5 opacity-0 translate-y-[-20px] transition-all duration-700" id="main-nav">
+        <a href="#arena" class="flex items-center gap-3 group">
+            <div class="w-8 h-8 border border-molten-300/30 rotate-45 group-hover:border-molten-300/70 transition-colors duration-300 flex items-center justify-center">
+                <span class="font-display text-sm text-molten-300 font-bold -rotate-45">K</span>
+            </div>
+            <span class="font-display text-sm text-steel-100 tracking-[0.15em] hidden sm:block">KIZU</span>
+        </a>
+        <div class="flex items-center gap-6">
+            <a href="#arena" class="nav-link font-mono text-[11px] text-steel-400 hover:text-molten-300 tracking-[0.2em] transition-colors duration-300 uppercase">Arena</a>
+            <a href="#skills" class="nav-link font-mono text-[11px] text-steel-400 hover:text-molten-300 tracking-[0.2em] transition-colors duration-300 uppercase">Skills</a>
+            <a href="#history" class="nav-link font-mono text-[11px] text-steel-400 hover:text-molten-300 tracking-[0.2em] transition-colors duration-300 uppercase">History</a>
+            <a href="#challenge" class="nav-link font-mono text-[11px] text-steel-400 hover:text-molten-300 tracking-[0.2em] transition-colors duration-300 uppercase">Challenge</a>
+        </div>
+    </nav>
+
+    <section id="arena" class="relative min-h-screen flex flex-col items-center justify-center px-4 pt-20 pb-16 z-10">
+        <div class="text-center mb-12 opacity-0" id="arena-header">
+            <p class="font-mono text-[11px] text-molten-300/50 tracking-[0.6em] uppercase mb-4">// Select Your Fighter</p>
+            <h1 class="font-display text-5xl md:text-7xl lg:text-8xl text-steel-50 font-bold tracking-tight leading-none">
+                <span class="block">Choose Your</span>
+                <span class="block text-molten-300 italic mt-1">Champion</span>
+            </h1>
+            <div class="w-24 h-[1px] bg-molten-300/30 mx-auto mt-6"></div>
+            <p class="font-mono text-[10px] text-steel-500 tracking-[0.3em] mt-4">USE ARROW KEYS OR CLICK TO SELECT</p>
+        </div>
+
+        <div class="flex items-end justify-center gap-3 md:gap-6 lg:gap-8 w-full max-w-6xl mb-10" id="character-slots">
+            <div class="character-slot group cursor-pointer opacity-0 translate-y-8 transition-all duration-500 flex flex-col items-center" data-char="vanguard" tabindex="0">
+                <div class="relative w-28 h-36 md:w-36 md:h-48 lg:w-44 lg:h-56 border border-obsidian-50/10 bg-obsidian-400/50 overflow-hidden transition-all duration-500 hover:border-steel-300/30 flex items-center justify-center">
+                    <div class="absolute inset-0 bg-gradient-to-t from-crimson-300/5 to-transparent"></div>
+                    <div class="char-icon text-5xl md:text-6xl lg:text-7xl font-display text-steel-600/20 group-hover:text-crimson-300/40 transition-all duration-500 select-none">V</div>
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-crimson-300 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                    <div class="char-select-indicator"></div>
+                </div>
+                <div class="mt-3 text-center">
+                    <p class="font-display text-xs md:text-sm text-steel-300 tracking-wider">Vanguard</p>
+                    <p class="font-mono text-[9px] text-steel-600 tracking-[0.2em] mt-0.5">FRONTEND</p>
+                </div>
+            </div>
+
+            <div class="character-slot group cursor-pointer opacity-0 translate-y-8 transition-all duration-500 flex flex-col items-center" data-char="archon" tabindex="0">
+                <div class="relative w-28 h-36 md:w-36 md:h-48 lg:w-44 lg:h-56 border border-obsidian-50/10 bg-obsidian-400/50 overflow-hidden transition-all duration-500 hover:border-steel-300/30 flex items-center justify-center translate-y-[-8px]">
+                    <div class="absolute inset-0 bg-gradient-to-t from-molten-300/5 to-transparent"></div>
+                    <div class="char-icon text-5xl md:text-6xl lg:text-7xl font-display text-steel-600/20 group-hover:text-molten-300/40 transition-all duration-500 select-none">A</div>
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-molten-300 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                    <div class="char-select-indicator"></div>
+                </div>
+                <div class="mt-3 text-center">
+                    <p class="font-display text-xs md:text-sm text-steel-300 tracking-wider">Archon</p>
+                    <p class="font-mono text-[9px] text-steel-600 tracking-[0.2em] mt-0.5">BACKEND</p>
+                </div>
+            </div>
+
+            <div class="character-slot group cursor-pointer opacity-0 translate-y-8 transition-all duration-500 flex flex-col items-center" data-char="phantom" tabindex="0">
+                <div class="relative w-28 h-36 md:w-36 md:h-48 lg:w-44 lg:h-56 border border-obsidian-50/10 bg-obsidian-400/50 overflow-hidden transition-all duration-500 hover:border-steel-300/30 flex items-center justify-center translate-y-[-16px]">
+                    <div class="absolute inset-0 bg-gradient-to-t from-steel-300/5 to-transparent"></div>
+                    <div class="char-icon text-5xl md:text-6xl lg:text-7xl font-display text-steel-600/20 group-hover:text-steel-200/40 transition-all duration-500 select-none">P</div>
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-steel-300 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                    <div class="char-select-indicator"></div>
+                </div>
+                <div class="mt-3 text-center">
+                    <p class="font-display text-xs md:text-sm text-steel-300 tracking-wider">Phantom</p>
+                    <p class="font-mono text-[9px] text-steel-600 tracking-[0.2em] mt-0.5">FULL-STACK</p>
+                </div>
+            </div>
+
+            <div class="character-slot group cursor-pointer opacity-0 translate-y-8 transition-all duration-500 flex flex-col items-center" data-char="wraith" tabindex="0">
+                <div class="relative w-28 h-36 md:w-36 md:h-48 lg:w-44 lg:h-56 border border-obsidian-50/10 bg-obsidian-400/50 overflow-hidden transition-all duration-500 hover:border-steel-300/30 flex items-center justify-center translate-y-[-4px]">
+                    <div class="absolute inset-0 bg-gradient-to-t from-molten-300/5 to-transparent"></div>
+                    <div class="char-icon text-5xl md:text-6xl lg:text-7xl font-display text-steel-600/20 group-hover:text-molten-100/40 transition-all duration-500 select-none">W</div>
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-molten-200 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                    <div class="char-select-indicator"></div>
+                </div>
+                <div class="mt-3 text-center">
+                    <p class="font-display text-xs md:text-sm text-steel-300 tracking-wider">Wraith</p>
+                    <p class="font-mono text-[9px] text-steel-600 tracking-[0.2em] mt-0.5">UI/UX</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 opacity-0" id="arena-hint">
+            <div class="w-8 h-8 border border-steel-700 flex items-center justify-center text-steel-500">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg>
+            </div>
+            <div class="w-8 h-8 border border-steel-700 flex items-center justify-center text-steel-500">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+            <span class="font-mono text-[10px] text-steel-600 tracking-[0.3em] ml-2">SELECT TO VIEW PROFILE</span>
+        </div>
+    </section>
+
+    <section id="profile" class="fixed inset-0 z-[60] pointer-events-none opacity-0 transition-opacity duration-500">
+        <div class="absolute inset-0 bg-obsidian-700/95 backdrop-blur-sm" id="profile-backdrop"></div>
+        <div class="relative z-10 h-full flex items-center justify-center px-4">
+            <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                <div class="translate-x-[-40px] opacity-0 transition-all duration-700" id="profile-left">
+                    <div class="relative">
+                        <div class="absolute -top-3 -left-3 font-mono text-[10px] text-molten-300/40 tracking-[0.3em]" id="profile-tag">VANGUARD // FRONTEND</div>
+                        <h2 class="font-display text-4xl md:text-5xl lg:text-6xl text-steel-50 font-bold tracking-tight leading-tight mt-4" id="profile-name">The Vanguard</h2>
+                        <p class="font-serif text-lg text-molten-300/70 italic mt-2" id="profile-title">Frontend Warrior</p>
+                        <div class="w-16 h-[1px] bg-molten-300/30 mt-4 mb-6"></div>
+                        <p class="font-mono text-sm text-steel-300/60 leading-relaxed max-w-md" id="profile-bio">
+                            A fierce frontline combatant who shapes the visible realm. Masters of reactive frameworks and pixel-perfect precision, they turn visions into living interfaces.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-6 mt-8">
+                        <div>
+                            <div class="font-display text-2xl text-molten-300 font-bold" id="stat-projects">50+</div>
+                            <div class="font-mono text-[9px] text-steel-600 tracking-[0.2em] mt-1">MISSIONS</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-2xl text-molten-300 font-bold" id="stat-years">5+</div>
+                            <div class="font-mono text-[9px] text-steel-600 tracking-[0.2em] mt-1">SEASONS</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-2xl text-molten-300 font-bold" id="stat-clients">30+</div>
+                            <div class="font-mono text-[9px] text-steel-600 tracking-[0.2em] mt-1">ALLIES</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="translate-x-[40px] opacity-0 transition-all duration-700" id="profile-right">
+                    <div class="relative bg-obsidian-400/50 border border-obsidian-50/5 p-6 md:p-8">
+                        <div class="absolute top-3 right-3 font-mono text-[9px] text-steel-700 tracking-[0.2em]">POWER ANALYSIS</div>
+                        <canvas id="radar-chart" width="400" height="400" class="w-full max-w-[360px] mx-auto"></canvas>
+                        <div class="grid grid-cols-3 gap-4 mt-6" id="radar-labels">
+                            <div class="text-center">
+                                <div class="font-mono text-[10px] text-steel-500">ATK</div>
+                                <div class="font-display text-sm text-molten-300" id="radar-atk">95</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-mono text-[10px] text-steel-500">DEF</div>
+                                <div class="font-display text-sm text-molten-300" id="radar-def">88</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-mono text-[10px] text-steel-500">SPD</div>
+                                <div class="font-display text-sm text-molten-300" id="radar-spd">82</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button id="profile-close" class="absolute top-6 right-6 z-20 w-10 h-10 border border-steel-700/50 flex items-center justify-center text-steel-400 hover:text-molten-300 hover:border-molten-300/30 transition-all duration-300 pointer-events-auto">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </section>
+
+    <section id="skills" class="relative z-10 py-24 md:py-32 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-reveal opacity-0">
+                <span class="font-mono text-[11px] text-molten-300/40 tracking-[0.5em]">01</span>
+                <div class="h-[1px] flex-1 bg-gradient-to-r from-molten-300/20 to-transparent"></div>
+                <h2 class="font-display text-3xl md:text-4xl text-steel-50 font-bold tracking-tight">
+                    Unique <span class="text-molten-300 italic">Skills</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6" id="skill-grid">
+                <div class="skill-hex group relative opacity-0" data-skill="react">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-molten-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">React</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-molten-300 rounded-full skill-bar" data-level="95"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">95</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="typescript">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <span class="font-display text-lg font-bold text-steel-500 group-hover:text-molten-300 transition-colors duration-500">TS</span>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">TypeScript</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-molten-300 rounded-full skill-bar" data-level="92"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">92</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="node">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-molten-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">Node.js</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-crimson-300 rounded-full skill-bar" data-level="88"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">88</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="python">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-molten-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">Python</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-crimson-300 rounded-full skill-bar" data-level="85"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">85</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="threejs">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-molten-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2L2 19h20L12 2z"/><path d="M12 2l5 8.5H7L12 2z" opacity="0.5"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">Three.js</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-steel-300 rounded-full skill-bar" data-level="78"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">78</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="design">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-molten-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">UI/UX</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-steel-300 rounded-full skill-bar" data-level="82"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">82</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6 mt-4 md:mt-6" id="skill-grid-2">
+                <div class="skill-hex group relative opacity-0" data-skill="nextjs">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <span class="font-display text-lg font-bold text-steel-500 group-hover:text-molten-300 transition-colors duration-500">N</span>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">Next.js</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-molten-300 rounded-full skill-bar" data-level="90"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">90</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="rust">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-crimson-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">Rust</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-crimson-300 rounded-full skill-bar" data-level="72"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">72</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="docker">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-steel-200 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><rect x="2" y="8" width="4" height="4"/><rect x="7" y="8" width="4" height="4"/><rect x="12" y="8" width="4" height="4"/><rect x="7" y="3" width="4" height="4"/><rect x="17" y="8" width="4" height="4"/><path d="M22 12c0 3-4 5-10 5S2 15 2 12"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">Docker</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-steel-300 rounded-full skill-bar" data-level="80"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">80</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="postgresql">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-molten-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.657 3.582 3 8 3s8-1.343 8-3V6"/><path d="M4 12v6c0 1.657 3.582 3 8 3s8-1.343 8-3v-6"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">PostgreSQL</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-molten-300 rounded-full skill-bar" data-level="85"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">85</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="graphql">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-crimson-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><line x1="12" y1="7" x2="5" y2="17"/><line x1="12" y1="7" x2="19" y2="17"/><line x1="5" y1="19" x2="19" y2="19"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">GraphQL</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-crimson-300 rounded-full skill-bar" data-level="83"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">83</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-hex group relative opacity-0" data-skill="figma">
+                    <div class="skill-hex-inner bg-obsidian-400/50 border border-obsidian-50/8 p-5 flex flex-col items-center text-center hover:border-molten-300/20 transition-all duration-500 relative overflow-hidden">
+                        <div class="skill-spark"></div>
+                        <div class="w-10 h-10 flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 24 24" class="w-7 h-7 text-steel-500 group-hover:text-molten-300 transition-colors duration-500" fill="none" stroke="currentColor" stroke-width="1"><path d="M5 5.5A3.5 3.5 0 018.5 2H12v7H8.5A3.5 3.5 0 015 5.5z"/><path d="M12 2h3.5a3.5 3.5 0 110 7H12V2z"/><path d="M12 12.5a3.5 3.5 0 117 0 3.5 3.5 0 11-7 0z"/><path d="M5 19.5A3.5 3.5 0 018.5 16H12v3.5a3.5 3.5 0 11-7 0z"/><path d="M5 12.5A3.5 3.5 0 018.5 9H12v7H8.5A3.5 3.5 0 015 12.5z"/></svg>
+                        </div>
+                        <p class="font-display text-xs text-steel-200 tracking-wider">Figma</p>
+                        <div class="w-full h-[1px] bg-obsidian-50/10 my-2"></div>
+                        <div class="flex items-center gap-1">
+                            <div class="h-1 flex-1 bg-obsidian-50/10 rounded-full overflow-hidden"><div class="h-full bg-steel-300 rounded-full skill-bar" data-level="75"></div></div>
+                            <span class="font-mono text-[9px] text-steel-600">75</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="history" class="relative z-10 py-24 md:py-32 px-4 overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-reveal opacity-0">
+                <span class="font-mono text-[11px] text-molten-300/40 tracking-[0.5em]">02</span>
+                <div class="h-[1px] flex-1 bg-gradient-to-r from-molten-300/20 to-transparent"></div>
+                <h2 class="font-display text-3xl md:text-4xl text-steel-50 font-bold tracking-tight">
+                    Match <span class="text-molten-300 italic">History</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="history-grid">
+                <div class="history-card group opacity-0 relative bg-obsidian-400/30 border border-obsidian-50/5 p-6 hover:border-molten-300/15 transition-all duration-500">
+                    <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-molten-300/60 to-transparent"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-[10px] text-molten-300/60 tracking-[0.2em]">2024-NOW</span>
+                        <span class="px-2 py-0.5 border border-molten-300/20 text-molten-300 font-mono text-[9px] tracking-wider">CURRENT</span>
+                    </div>
+                    <h3 class="font-display text-lg text-steel-50 font-semibold group-hover:text-molten-200 transition-colors duration-300 mb-1">Senior Architect</h3>
+                    <p class="font-mono text-[11px] text-steel-500 tracking-wider mb-3">CyberCorp Guild</p>
+                    <p class="font-mono text-xs text-steel-400/60 leading-relaxed">Led frontend architecture for enterprise applications. Built design systems used by 200+ developers.</p>
+                    <div class="flex gap-2 mt-4 flex-wrap">
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">React</span>
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">Next.js</span>
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">TS</span>
+                    </div>
+                </div>
+
+                <div class="history-card group opacity-0 relative bg-obsidian-400/30 border border-obsidian-50/5 p-6 hover:border-crimson-300/15 transition-all duration-500">
+                    <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-crimson-300/60 to-transparent"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-[10px] text-crimson-300/60 tracking-[0.2em]">2022-2024</span>
+                        <span class="px-2 py-0.5 border border-steel-600/30 text-steel-500 font-mono text-[9px] tracking-wider">COMPLETE</span>
+                    </div>
+                    <h3 class="font-display text-lg text-steel-50 font-semibold group-hover:text-crimson-200 transition-colors duration-300 mb-1">Full-Stack Battlemage</h3>
+                    <p class="font-mono text-[11px] text-steel-500 tracking-wider mb-3">Kizalab Faction</p>
+                    <p class="font-mono text-xs text-steel-400/60 leading-relaxed">Developed real-time data visualization platforms. Microservices serving 1M+ daily users.</p>
+                    <div class="flex gap-2 mt-4 flex-wrap">
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">Node.js</span>
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">Python</span>
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">AWS</span>
+                    </div>
+                </div>
+
+                <div class="history-card group opacity-0 relative bg-obsidian-400/30 border border-obsidian-50/5 p-6 hover:border-steel-300/15 transition-all duration-500">
+                    <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-steel-300/60 to-transparent"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-[10px] text-steel-400/60 tracking-[0.2em]">2021-2022</span>
+                        <span class="px-2 py-0.5 border border-steel-600/30 text-steel-500 font-mono text-[9px] tracking-wider">COMPLETE</span>
+                    </div>
+                    <h3 class="font-display text-lg text-steel-50 font-semibold group-hover:text-steel-200 transition-colors duration-300 mb-1">Frontend Scout</h3>
+                    <p class="font-mono text-[11px] text-steel-500 tracking-wider mb-3">Pixelworks Forge</p>
+                    <p class="font-mono text-xs text-steel-400/60 leading-relaxed">Built interactive web experiences with WebGL. Delivered 15+ client projects pixel-perfect.</p>
+                    <div class="flex gap-2 mt-4 flex-wrap">
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">Three.js</span>
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">GSAP</span>
+                    </div>
+                </div>
+
+                <div class="history-card group opacity-0 relative bg-obsidian-400/30 border border-obsidian-50/5 p-6 hover:border-molten-300/15 transition-all duration-500">
+                    <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-molten-300/40 to-transparent"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-[10px] text-molten-300/40 tracking-[0.2em]">2020-2021</span>
+                        <span class="px-2 py-0.5 border border-steel-600/30 text-steel-500 font-mono text-[9px] tracking-wider">COMPLETE</span>
+                    </div>
+                    <h3 class="font-display text-lg text-steel-50 font-semibold group-hover:text-molten-200 transition-colors duration-300 mb-1">Apprentice Dev</h3>
+                    <p class="font-mono text-[11px] text-steel-500 tracking-wider mb-3">CodeForge Academy</p>
+                    <p class="font-mono text-xs text-steel-400/60 leading-relaxed">Started career building responsive web apps. Learned agile workflows and CI/CD pipelines.</p>
+                    <div class="flex gap-2 mt-4 flex-wrap">
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">HTML/CSS</span>
+                        <span class="font-mono text-[9px] text-steel-600 bg-obsidian-200/50 px-2 py-0.5">JS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="challenge" class="relative z-10 py-24 md:py-32 px-4">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 section-reveal opacity-0">
+                <span class="font-mono text-[11px] text-molten-300/40 tracking-[0.5em]">03</span>
+                <div class="h-[1px] flex-1 bg-gradient-to-r from-molten-300/20 to-transparent"></div>
+                <h2 class="font-display text-3xl md:text-4xl text-steel-50 font-bold tracking-tight">
+                    Issue <span class="text-molten-300 italic">Challenge</span>
+                </h2>
+            </div>
+
+            <div class="bg-obsidian-400/30 border border-obsidian-50/5 p-8 md:p-10 relative section-reveal opacity-0">
+                <div class="absolute top-0 left-0 w-12 h-[2px] bg-molten-300/40"></div>
+                <div class="absolute top-0 left-0 w-[2px] h-12 bg-molten-300/40"></div>
+                <div class="absolute bottom-0 right-0 w-12 h-[2px] bg-molten-300/40"></div>
+                <div class="absolute bottom-0 right-0 w-[2px] h-12 bg-molten-300/40"></div>
+
+                <form id="challenge-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="font-mono text-[10px] text-steel-500 tracking-[0.3em] block mb-2">CALLSIGN</label>
+                            <input type="text" class="w-full bg-obsidian-300/50 border border-obsidian-50/8 px-4 py-3 text-sm font-mono text-steel-100 placeholder-steel-700 focus:border-molten-300/30 focus:outline-none transition-colors duration-300" placeholder="Your name" required>
+                        </div>
+                        <div>
+                            <label class="font-mono text-[10px] text-steel-500 tracking-[0.3em] block mb-2">FREQUENCY</label>
+                            <input type="email" class="w-full bg-obsidian-300/50 border border-obsidian-50/8 px-4 py-3 text-sm font-mono text-steel-100 placeholder-steel-700 focus:border-molten-300/30 focus:outline-none transition-colors duration-300" placeholder="your@email.com" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="font-mono text-[10px] text-steel-500 tracking-[0.3em] block mb-2">MATCH TYPE</label>
+                        <select class="w-full bg-obsidian-300/50 border border-obsidian-50/8 px-4 py-3 text-sm font-mono text-steel-400 focus:border-molten-300/30 focus:outline-none transition-colors duration-300 appearance-none">
+                            <option value="">Select mission type...</option>
+                            <option value="freelance">Freelance Mission</option>
+                            <option value="contract">Guild Contract</option>
+                            <option value="collab">Alliance</option>
+                            <option value="hire">Full Recruitment</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-mono text-[10px] text-steel-500 tracking-[0.3em] block mb-2">DECLARATION</label>
+                        <textarea class="w-full bg-obsidian-300/50 border border-obsidian-50/8 px-4 py-3 text-sm font-mono text-steel-100 placeholder-steel-700 focus:border-molten-300/30 focus:outline-none transition-colors duration-300 h-32 resize-none" placeholder="Describe your challenge..." required></textarea>
+                    </div>
+                    <div class="text-center pt-2">
+                        <button type="submit" class="group relative inline-flex items-center gap-3 px-8 py-3 border border-molten-300/30 hover:bg-molten-300/10 transition-all duration-500">
+                            <span class="font-mono text-xs text-molten-300 tracking-[0.3em] uppercase">Issue Challenge</span>
+                            <svg class="w-4 h-4 text-molten-300 group-hover:translate-x-1 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="relative z-10 py-12 px-4 border-t border-obsidian-50/5">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-6 h-6 border border-molten-300/20 rotate-45 flex items-center justify-center">
+                    <span class="font-display text-[9px] text-molten-300/40 -rotate-45">K</span>
+                </div>
+                <span class="font-mono text-[10px] text-steel-700 tracking-[0.2em]">KIZU // 2025</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#" class="font-mono text-[10px] text-steel-600 hover:text-molten-300 tracking-[0.15em] transition-colors duration-300">GITHUB</a>
+                <a href="#" class="font-mono text-[10px] text-steel-600 hover:text-molten-300 tracking-[0.15em] transition-colors duration-300">LINKEDIN</a>
+                <a href="#" class="font-mono text-[10px] text-steel-600 hover:text-molten-300 tracking-[0.15em] transition-colors duration-300">TWITTER</a>
+                <a href="#" class="font-mono text-[10px] text-steel-600 hover:text-molten-300 tracking-[0.15em] transition-colors duration-300">DRIBBBLE</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
